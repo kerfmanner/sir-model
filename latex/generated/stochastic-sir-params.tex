@@ -1,0 +1,22 @@
+% Generated from params/stochastic-sir.json by scripts/gen-latex-params.mjs. Do not edit by hand.
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l X l l l@{}}
+\toprule
+symbol & name & meaning & units & slider range & default \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{model parameters and initial data}} \\
+$\beta$ & transmission rate & infections per infective per day & $\mathrm{day}^{-1}$ & $[0.01,\ 3]$ log & $0.2$ \\
+$\gamma$ & recovery rate & inverse mean infectious period & $\mathrm{day}^{-1}$ & $[0.01,\ 1]$ log & $0.1$ \\
+$N$ & population size & number of individuals & -- & $[20,\ 10^{7}]$ log & $1000$ \\
+$I_0$ & initial infectives & infected individuals at start & -- & $[1,\ 10^{5}]$ log & $1$ \\
+$r_0$ & initially immune fraction & recovered share at start & -- & $[0,\ 0.95]$ & $0$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{dimensionless mode: $\tau = \gamma t$, held fixed: $\gamma$}} \\
+$R_0$ & basic reproduction number ($R_0 = \beta/\gamma$) & secondary cases per primary case & -- & $[0.2,\ 20]$ log & $2$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{numerical settings}} \\
+$M$ & ensemble size & independent sample paths & -- & $[10,\ 5000]$ log & $400$ \\
+$\Delta t$ & τ-leap / Euler–Maruyama step & fixed step of approximate methods & $\mathrm{day}$ & $[0.001,\ 2]$ log & $0.01$ \\
+\bottomrule
+\end{tabularx}
+\end{center}

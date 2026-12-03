@@ -31,11 +31,14 @@ test('specs are well-formed', () => {
 test('every formula a model emits parses (all presets, both modes)', async () => {
   for (const s of specs) {
     const M = await import(MODELS[s.id]);
-    if (M.kind !== 'ode') continue;
     for (const pr of [{ values: {} }, ...s.presets]) {
-      const p = { ...defaults(s), ...pr.values }, sim = M.simulate(p, { ...numericDefaults(s), ...(pr.num || {}) });
+      const p = { ...defaults(s), ...pr.values }, num = { ...numericDefaults(s), ...(pr.num || {}) };
+      let sim;
+      if (M.kind === 'ode') sim = M.simulate(p, num);
+      else if (M.kind === 'stochastic') { const e = new M.Ensemble(p, { ...num, runs: 40 }, { seed: 1 }); e.step(); sim = e.summary(); }
+      else continue;
       for (const mode of s.nondim ? ['dim', 'nondim'] : ['dim']) {
-        const srcs = [...M.equations(mode), ...M.substituted(p, mode), ...M.derived(p, mode, sim).map((r) => r.tex), ...M.theory(p, mode, sim).map((r) => r.tex)];
+        const srcs = [...M.equations(mode), ...M.substituted(p, mode), ...M.derived(p, mode, sim, num).map((r) => r.tex), ...M.theory(p, mode, sim).map((r) => r.tex)];
         for (const src of srcs.filter(Boolean)) assert.doesNotThrow(() => render(src), `${s.id} ${pr.name || 'defaults'} (${mode}): ${src}`);
       }
     }
