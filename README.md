@@ -11,8 +11,8 @@ simulation it predicts, with the relative error.
 | | Model | Page | Note | Math on the page |
 |---|---|---|---|---|
 | M1 | Classic SIR | [`models/sir.html`](models/sir.html) | [`latex/01-sir.tex`](latex/01-sir.tex) | first integral *H*, peak, final size, threshold R₀s₀ = 1, line of non-isolated equilibria |
-| M2 | SIR with vital dynamics | `models/sir-vital.html` | `latex/02-sir-vital.tex` | endemic equilibrium, transcritical bifurcation at R₀ = 1, Lyapunov function, Dulac criterion |
-| M3 | SIRS | `models/sirs.html` | `latex/03-sirs.tex` | waning immunity, damping of the endemic spiral, ω → 0 limit |
+| M2 | SIR with vital dynamics | [`models/sir-vital.html`](models/sir-vital.html) | [`latex/02-sir-vital.tex`](latex/02-sir-vital.tex) | endemic equilibrium, transcritical bifurcation at R₀ = 1, Lyapunov function, Dulac criterion |
+| M3 | SIRS | [`models/sirs.html`](models/sirs.html) | [`latex/03-sirs.tex`](latex/03-sirs.tex) | waning immunity, damping of the endemic spiral, ω → 0 limit |
 | M4 | Stochastic SIR | `models/stochastic-sir.html` | `latex/04-stochastic-sir.tex` | Gillespie / τ-leap / CLE, extinction probability (1/R₀)^I₀, Kurtz N^{-1/2} scaling |
 | M5 | Spatial SIR (PDE) | `models/spatial-sir.html` | `latex/05-spatial-sir.tex` | travelling fronts, c* = 2√(D_i(βs₀ − γ)) |
 | M6 | Spatial SIRS | `models/spatial-sirs.html` | `latex/06-spatial-sirs.tex` | excitable medium, spiral waves |
