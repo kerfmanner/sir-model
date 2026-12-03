@@ -9,10 +9,9 @@ export function eig2(a, b, c, d) {
   let l1, l2;
   if (disc >= 0) {
     const sq = Math.sqrt(disc);
-    // numerically stable form: avoid cancellation in (τ ∓ √Δ)/2
-    const q = -0.5 * (tr + (tr >= 0 ? sq : -sq));
-    const r1 = q === 0 ? 0 : det / q;          // = (τ ∓ √Δ)/2
-    const r2 = q === 0 ? tr - r1 : -q;
+    // roots of λ² − τλ + δ = 0 without cancellation: q = (τ + sgn(τ)√Δ)/2, roots q and δ/q
+    const q = 0.5 * (tr + (tr >= 0 ? sq : -sq));
+    const r1 = q, r2 = q === 0 ? 0 : det / q;
     const hi = Math.max(r1, r2), lo = Math.min(r1, r2);
     l1 = { re: hi, im: 0 }; l2 = { re: lo, im: 0 };
   } else {

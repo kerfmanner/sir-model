@@ -51,6 +51,14 @@ test('eig2 / classify2', () => {
   assert.equal(classify2(eig2(1, 0, 0, -2)).key, 'saddle');
   assert.equal(classify2(eig2(-1, 0, 0, -3)).key, 'node-s');
   assert.equal(classify2(eig2(0, -1, 0, -0.5)).key, 'nonisolated');
+  // real eigenvalues themselves (not just the classification), incl. mixed signs and a zero root
+  for (const [J4, ev] of [[[-1, 0, 0, -3], [-1, -3]], [[-0.005, -0.5, 0, 0.395], [0.395, -0.005]], [[2, 1, 1, 2], [3, 1]], [[0, -1, 0, 0.2], [0.2, 0]], [[1e-8, 0, 0, -5], [1e-8, -5]]]) {
+    const e = eig2(...J4), got = [e.l1.re, e.l2.re];
+    ev.forEach((v, k) => assert.ok(Math.abs(got[k] - v) <= 1e-12 * Math.max(1, Math.abs(v)), `eig2(${J4}) = ${got}, expected ${ev}`));
+    assert.ok(e.l1.im === 0 && e.l2.im === 0);
+    // λ1 + λ2 = τ, λ1 λ2 = δ
+    assert.ok(Math.abs(got[0] + got[1] - e.tr) < 1e-12 && Math.abs(got[0] * got[1] - e.det) < 1e-12);
+  }
   const J = fdJacobian2((x, y, o) => { o[0] = x * y; o[1] = x * x - y; }, 2, 3);
   [3, 2, 4, -1].forEach((v, k) => assert.ok(Math.abs(J[k] - v) < 1e-8));
 });
