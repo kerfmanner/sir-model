@@ -1,0 +1,127 @@
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+\begin{document}
+\notetitle{M2}{SIR with vital dynamics}{births $=$ deaths, endemic equilibrium}{sir-vital}
+
+\section{Setting}
+\begin{itemize}
+  \item As M1 (fractions $s,i,r$, homogeneous mixing, $\operatorname{Exp}(\gamma)$ infectious period, permanent immunity), plus demography.
+  \item Per-capita birth rate $=$ death rate $=\mu$: $N$ constant, mean lifetime $1/\mu$. Deaths are independent of disease status.
+  \item Newborns are susceptible (no vertical transmission, no maternal immunity).
+  \item An infected individual leaves $I$ at rate $\gamma+\mu$: $\E T_I = 1/(\gamma+\mu)$.
+\end{itemize}
+\input{generated/sir-vital-params.tex}
+
+\section{Model}
+\begin{equation}\label{eq:m2}
+\dot s = \mu - \beta s i - \mu s,\qquad \dot i = \beta s i - (\gamma+\mu) i,\qquad \dot r = \gamma i - \mu r,\qquad
+\Rnot = \frac{\beta}{\gamma+\mu}.
+\end{equation}
+$\Rnot$ = secondary infections caused by one infective during $\E T_I$ in a fully susceptible population.
+Planar field on $\Simplex$: $f(s,i) = \bigl(\mu(1-s)-\beta s i,\ (\beta s-\gamma-\mu)\,i\bigr)$, $f\in C^\infty$.
+
+\section{Invariants and reductions}
+\begin{align*}
+N = s+i+r:\quad \dot N &= \mu(1-N)\ \Rightarrow\ N(t) = 1+(N_0-1)e^{-\mu t} &&\lab{($N\equiv1$ invariant and attracting)},\\
+\dot s\big|_{s=0} = \mu>0,\quad i(t) &= i_0 e^{\int_0^t(\beta s-\gamma-\mu)}>0,\quad \dot r\big|_{r=0} = \gamma i \ge 0 &&\lab{($\Simplex$ forward invariant)},\\
+\{i=0\}\ \text{invariant:}\quad \dot s &= \mu(1-s) &&\lab{(disease-free subsystem)}.
+\end{align*}
+M1's first integral $H$ is destroyed by any $\mu>0$: $(s^*,i^*)$ is asymptotically stable (§8), so no non-constant continuous first integral exists on its basin.
+Its role is taken by the Lyapunov function $V$ of §8.
+
+\section{Nondimensionalization}
+$\tau = (\gamma+\mu)t$, ${}'=\dd/\dd\tau$, $\Rnot = \beta/(\gamma+\mu)$, $\varepsilon = \mu/(\gamma+\mu)\in(0,1)$:
+\begin{equation}\label{eq:m2nd}
+s' = \varepsilon(1-s) - \Rnot s i,\qquad i' = (\Rnot s-1)\,i,\qquad r' = (1-\varepsilon)\,i - \varepsilon r .
+\end{equation}
+Groups: $\Rnot$, $\varepsilon$ $=$ infectious period$/$lifetime. Example: $1/\gamma=10$\,d, $1/\mu = 70$\,y $\Rightarrow$ $\varepsilon\approx3.9\cdot10^{-4}$.
+$\varepsilon\to0$ recovers M1 in $\tau=\gamma t$. Rates in $\tau$-units: $\hat\lambda = \lambda/(\gamma+\mu)$.
+
+\section{Equilibria}
+Nullclines: $\{s'=0\} = \{i = \varepsilon(1-s)/(\Rnot s)\}$; $\{i'=0\} = \{i=0\}\cup\{s = 1/\Rnot\}$.
+\begin{align*}
+E_0 &= (1,0) &&\lab{(disease-free, all $\Rnot$)},\\
+E^* &= (s^*,i^*) = \Bigl(\frac1\Rnot,\ \varepsilon\Bigl(1-\frac1\Rnot\Bigr)\Bigr) = \Bigl(\frac1\Rnot,\ \frac{\mu(\Rnot-1)}{\beta}\Bigr),\quad r^* = \frac{\gamma i^*}{\mu} = (1-\varepsilon)\Bigl(1-\frac1\Rnot\Bigr) &&\lab{(endemic)}.
+\end{align*}
+$E^*\in\Simplex^\circ \iff \Rnot>1$. For $\Rnot<1$ it exists with $i^*<0$; the site draws it faintly.
+
+\section{Linearization}
+\begin{align*}
+J(s,i) &= \begin{pmatrix} -\mu-\beta i & -\beta s\\ \beta i & \beta s-\gamma-\mu\end{pmatrix},\qquad
+J(E_0) = \begin{pmatrix} -\mu & -\beta\\ 0 & (\gamma+\mu)(\Rnot-1)\end{pmatrix},\quad \lambda\in\{-\mu,\ (\gamma+\mu)(\Rnot-1)\},\\
+J(E^*) &= \begin{pmatrix} -\mu\Rnot & -(\gamma+\mu)\\ \mu(\Rnot-1) & 0\end{pmatrix},\quad
+\tr = -\mu\Rnot,\quad \det = \mu(\gamma+\mu)(\Rnot-1),\quad \Delta = \mu^2\Rnot^2 - 4\mu(\gamma+\mu)(\Rnot-1).
+\end{align*}
+Dimensionless: $\hat J(E^*) = \begin{psmallmatrix} -\varepsilon\Rnot & -1\\ \varepsilon(\Rnot-1) & 0\end{psmallmatrix}$, $\lambda_\pm = -\tfrac{\varepsilon\Rnot}{2}\pm\tfrac12\sqrt{\varepsilon^2\Rnot^2-4\varepsilon(\Rnot-1)}$, damping ratio $\zeta = -\tr/(2\sqrt{\det}) = \tfrac{\Rnot}{2}\sqrt{\varepsilon/(\Rnot-1)}$.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& $E_0$ & $E^*$ & \\ \midrule
+$\Rnot<1$ & stable node ($\lambda_{1,2}<0$) & saddle, $i^*<0$ (unphysical) & \\
+$\Rnot>1$ & saddle; $W^s(E_0) = \{i=0\}$ & $\tr<0<\det$: asymptotically stable & spiral $\iff \zeta<1 \iff \varepsilon\Rnot^2<4(\Rnot-1)$ \\ \bottomrule
+\end{tabular}
+\end{center}
+
+\section{Bifurcations}
+\textbf{Transcritical at $\Rnot=1$.} The branches $i=0$ and $i^*(\Rnot) = \varepsilon(1-1/\Rnot)$ cross at $(1,0)$.
+There $\det J(E_0) = -\mu(\gamma+\mu)(\Rnot-1)$ changes sign; $\lambda_2 = (\gamma+\mu)(\Rnot-1)$ crosses $0$ with speed $\gamma+\mu\neq0$; the branch slope is $\dd i^*/\dd\Rnot|_{1} = \varepsilon\neq0$.
+The two equilibria exchange stability: $E_0$ goes from stable node to saddle, and $E^*$ from saddle to stable.
+
+\textbf{Spiral $\leftrightarrow$ node} (change of linearization type, not of topology): $\varepsilon\Rnot^2 = 4(\Rnot-1)$, i.e.
+\[
+\text{spiral} \iff R_-<\Rnot<R_+,\qquad R_\pm = \frac{2\bigl(1\pm\sqrt{1-\varepsilon}\bigr)}{\varepsilon},\qquad R_- = 1+\tfrac{\varepsilon}{4}+O(\varepsilon^2),\quad R_+ = \tfrac4\varepsilon - 1 + O(\varepsilon).
+\]
+For realistic $\varepsilon\ll1$ almost every $\Rnot>1$ gives a spiral. Only a sliver $(1,1+\varepsilon/4)$ above threshold, and huge $\Rnot$, give nodes; the ``stable node'' preset uses $\varepsilon\approx0.95$.
+
+\section{Model-specific results}
+\begin{prop}[global stability, $\Rnot>1$]
+$V(s,i) = s - s^*\ln s + i - i^*\ln i$ satisfies
+\[
+\dot V = \Bigl(1-\frac{s^*}{s}\Bigr)\dot s + \Bigl(1-\frac{i^*}{i}\Bigr)\dot i = -(\mu+\beta i^*)\frac{(s-s^*)^2}{s} = -\mu\Rnot\,\frac{(s-s^*)^2}{s}\ \le 0 .
+\]
+\end{prop}
+\emph{Derivation:} use $\mu = \beta s^*i^* + \mu s^*$ and $\beta s^* = \gamma+\mu$, so $\dot s = \mu(s^*-s)+\beta(s^*i^*-si)$ and $\dot i/i = \beta(s-s^*)$; the cross terms cancel.
+$V\to\infty$ as $s\to0$ or $i\to0$, so sublevel sets are compact in $\Simplex^\circ$. $\{\dot V=0\} = \{s=s^*\}$, and on it $\dot s=0$ forces $i=i^*$.
+LaSalle $\Rightarrow$ $E^*$ is globally asymptotically stable on $\{i>0\}$.
+For $\Rnot\le1$, $L=i$ gives $\dot L = (\gamma+\mu)(\Rnot s-1)i\le0$ on $\Simplex$ $\Rightarrow$ $E_0$ is GAS.
+
+\textbf{Dulac.} $B = 1/(si)$: $\nabla\!\cdot(Bf) = \partial_s\bigl(\tfrac{\mu}{si}-\beta-\tfrac{\mu}{i}\bigr) + \partial_i\bigl(\beta-\tfrac{\gamma+\mu}{s}\bigr) = -\tfrac{\mu}{s^2 i}<0$ on $\Simplex^\circ$ (simply connected) $\Rightarrow$ no periodic orbits. The oscillations are damped.
+
+\textbf{Inter-epidemic period.} $\det J(E^*) = 1/(AD)$ with $A = 1/(\mu(\Rnot-1))$ (mean age at infection) and $D = 1/(\gamma+\mu)$. For $\zeta\ll1$:
+\[
+T = \frac{2\pi}{\operatorname{Im}\lambda} \approx \frac{2\pi}{\sqrt{\det}} = 2\pi\sqrt{AD},\qquad -\operatorname{Re}\lambda = \frac{\mu\Rnot}{2}.
+\]
+Realistic preset ($\beta=0.3$, $\gamma=0.1$, $\mu = 3.9\cdot10^{-5}$\,d$^{-1}$): $T = 2250$\,d $\approx6.2$\,y, e-folding of the amplitude $2/(\mu\Rnot)\approx47$\,y.
+
+\textbf{Time-scale separation, $\varepsilon\to0$.} Fast rate $\Rnot-1$ (epidemic growth) vs.\ slow $\varepsilon\Rnot/2$ (endemic damping); ratio $\sim2(\Rnot-1)/(\varepsilon\Rnot)$.
+$E^*\to(1/\Rnot,0)$ and $\hat J(E^*)\to\begin{psmallmatrix}0&-1\\0&0\end{psmallmatrix}$, nilpotent: the degenerate point of M1's line of equilibria.
+For small $\varepsilon$, orbits shadow M1's level sets $H=\text{const}$ while $V$ decreases at rate $O(\varepsilon)$.
+
+\section{Numerical scheme used on the website}
+\begin{itemize}
+  \item RK4 (fixed $h=\Delta t$) or Dormand--Prince 5(4), as in M1.
+  \item $\mathbf 1^\top F = \mu(1-N)$ is affine. Every Runge--Kutta method gives $N_{n+1}-1 = R(-\mu h)(N_n-1)$; with RK4, $R(z) = \sum_{k\le4}z^k/k!$. So $N_0=1\Rightarrow N_n = 1$ up to round-off. Readout: $\max_t|s+i+r-1|$.
+  \item Horizon $T = \min\bigl(2\cdot10^5,\ \max(60/(\gamma+\mu),\ 14/|\operatorname{Re}\lambda|_{\min})\bigr)$\,days, i.e.\ 14 e-folds of the slowest mode at the attractor. With RK4, $h\ge T/(4\cdot10^5)$.
+  \item Stiffness: RK4 needs $h\max|\lambda|\lesssim2.78$, while $T\propto1/(\mu\Rnot)$, so the step count scales as $\varepsilon^{-1}$. DP45 takes long steps on the slow spiral: the realistic preset needs $2357$ accepted steps over $2\cdot10^5$ days.
+  \item Measured period: mean spacing of upward crossings of $i(t)=i^*$, linearly interpolated, using only peaks with $|i-i^*|<i^*/4$ (linear regime). Measured decay: $\log$ of the ratio of the first and last such peaks over their time gap. Lyapunov readout: $\max_n\bigl(V(y_{n+1})-V(y_n)\bigr)\le0$.
+  \item Tests: central-difference Jacobian eigenvalues agree with the closed form to $10^{-6}$; the measured period must match $2\pi/\operatorname{Im}\lambda$ within $5\,\%$; on the presets it matches within $0.1\,\%$.
+\end{itemize}
+
+\section{Website mapping}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+on the page & mathematical object \\ \midrule
+sliders $\beta,\gamma,\mu$ ($\mu$ log-scale) / $\Rnot,\varepsilon$ & parameters / dimensionless groups of \eqref{eq:m2nd}; $\gamma+\mu$ held fixed in dimensionless mode \\
+dashed blue curve / dashed red lines & nullclines $i=\varepsilon(1-s)/(\Rnot s)$ / $i=0$, $s=1/\Rnot$ \\
+filled / hollow marker & stable / unstable equilibrium; hover: $J$, $\lambda_{1,2}$, type \\
+thin lilac curves & level sets of $V$ (closed curves around $E^*$, crossed inward by every orbit) \\
+$\lambda$-plane tab & $\lambda_\pm(E_0)$, $\lambda_\pm(E^*)$ and their loci as $\Rnot$ (or $\beta,\gamma,\mu$) sweeps \\
+bifurcation tab & $i$-coordinate of $E_0$, $E^*$ vs.\ the swept parameter; solid $=$ stable; crossing at $\Rnot=1$ \\
+Lyapunov tab & $V(t)-V(E^*)$ on a log axis, monotone; reference slope $e^{2\operatorname{Re}\lambda\,t}$ \\
+derived box & $J_0$, $J^*$, $\tr$, $\det$, $\Delta$, $\lambda$, spiral criterion, $T$, $-\operatorname{Re}\lambda$, time-scale ratio \\
+theory vs.\ simulation & $s(T)\to s^*$, $i(T)\to i^*$, $T_{\text{osc}}$, $-\operatorname{Re}\lambda$, $\max\Delta V\le0$, $\max|s+i+r-1|$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{document}

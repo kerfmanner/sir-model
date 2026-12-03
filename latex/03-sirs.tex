@@ -1,0 +1,120 @@
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+\begin{document}
+\notetitle{M3}{SIRS}{waning immunity, optionally with births and deaths}{sirs}
+
+\section{Setting}
+\begin{itemize}
+  \item As M2, but immunity is temporary: the immune period is $\operatorname{Exp}(\omega)$, so the $R\to S$ flux is $\omega R$ and the mean duration is $1/\omega$.
+  \item Demography optional: $\mu\ge0$ (births $=$ deaths). With $\mu=0$ the population is closed and the model is M1 plus waning.
+  \item Waning does not change $\Rnot$: it acts only on recovered individuals.
+\end{itemize}
+\input{generated/sirs-params.tex}
+
+\section{Model}
+\begin{equation}\label{eq:m3}
+\dot s = \mu - \beta s i - \mu s + \omega r,\qquad \dot i = \beta s i - (\gamma+\mu) i,\qquad \dot r = \gamma i - (\omega+\mu) r,\qquad
+\Rnot = \frac{\beta}{\gamma+\mu}.
+\end{equation}
+Planar field ($r = 1-s-i$): $f(s,i) = \bigl(\mu(1-s) - \beta s i + \omega(1-s-i),\ (\beta s-\gamma-\mu)\,i\bigr)$.
+Limits: $\omega=\mu=0$ gives M1; $\omega = 0$ gives M2; $\omega\to\infty$ gives SIS ($r\equiv0$).
+
+\section{Invariants and reductions}
+\begin{align*}
+\dot N &= \mu(1-N)\quad(\dot N = 0 \text{ exactly if } \mu=0) &&\Rightarrow\ s+i+r\equiv1,\\
+\dot s\big|_{s=0} &= \mu+\omega r\ \ge0,\quad i(t) = i_0e^{\int_0^t(\beta s-\gamma-\mu)}>0,\quad \dot r\big|_{r=0} = \gamma i\ge0 &&\lab{($\Simplex$ forward invariant)}.
+\end{align*}
+\textbf{Fate of M1's first integral} ($\mu=0$). With $H = s+i-\tfrac{\gamma}{\beta}\ln s$,
+\[
+\dot H = \omega\, r\Bigl(1 - \frac{\gamma}{\beta s}\Bigr) \quad\gtrless 0 \iff s \gtrless \gamma/\beta .
+\]
+Orbits cross the M1 level sets at rate $O(\omega)$: $H$ increases while $s>\gamma/\beta$ and decreases while $s<\gamma/\beta$, after the epidemic peak, where $r$ is largest. On average $H$ decreases, and the orbit spirals in towards the minimum of $H$ near $E^*$. These level sets are the ``M1 orbits'' overlay on the page.
+
+\section{Nondimensionalization}
+$\tau = (\gamma+\mu)t$, $\Rnot = \beta/(\gamma+\mu)$, $\hat\omega = \omega/(\gamma+\mu)$, $\varepsilon = \mu/(\gamma+\mu)$:
+\begin{equation}\label{eq:m3nd}
+s' = \varepsilon(1-s) - \Rnot s i + \hat\omega r,\qquad i' = (\Rnot s-1)\,i,\qquad r' = (1-\varepsilon)\,i - (\hat\omega+\varepsilon)\, r .
+\end{equation}
+Groups: $\Rnot$, $\hat\omega$ (infectious period$/$immune period), $\varepsilon$. With $\mu = 0$: $\varepsilon = 0$ and $\tau = \gamma t$.
+
+\section{Equilibria}
+Nullclines: $\{s'=0\} = \bigl\{i = \tfrac{(\varepsilon+\hat\omega)(1-s)}{\Rnot s+\hat\omega}\bigr\}$; $\{i'=0\} = \{i=0\}\cup\{s=1/\Rnot\}$.
+\begin{align*}
+E_0 &= (1,0),\qquad
+E^* = (s^*,i^*):\quad s^* = \frac1\Rnot,\quad
+i^* = \frac{(\omega+\mu)(1-1/\Rnot)}{\omega+\mu+\gamma} = \frac{(\hat\omega+\varepsilon)(1-1/\Rnot)}{1+\hat\omega},\quad
+r^* = \frac{\gamma i^*}{\omega+\mu}.
+\end{align*}
+$E^*\in\Simplex^\circ\iff\Rnot>1$. For $\mu=0$, $i^*$ increases in $\omega$, with $\partial_\omega i^* = \gamma(1-\gamma/\beta)/(\omega+\gamma)^2$. In the limits: $i^*\to0$ as $\omega\to0$, and $i^*\to1-1/\Rnot$, $r^*\to0$ as $\omega\to\infty$ (SIS).
+
+\section{Linearization}
+\begin{align*}
+J(s,i) &= \begin{pmatrix} -\mu-\omega-\beta i & -\beta s-\omega\\ \beta i & \beta s-\gamma-\mu\end{pmatrix},\qquad
+J(E_0) = \begin{pmatrix} -(\mu+\omega) & -(\beta+\omega)\\ 0 & (\gamma+\mu)(\Rnot-1)\end{pmatrix},\\
+J(E^*) &= \begin{pmatrix} -(\mu+\omega+\beta i^*) & -(\gamma+\mu+\omega)\\ \beta i^* & 0\end{pmatrix},\qquad
+\tr = -(\mu+\omega+\beta i^*)<0,\quad \det = \beta i^*(\gamma+\mu+\omega).
+\end{align*}
+$\Rnot>1\Rightarrow\det>0>\tr$: $E^*$ is asymptotically stable and $E_0$ is a saddle ($\lambda\in\{-(\mu+\omega),(\gamma+\mu)(\Rnot-1)\}$). For $\mu=0$:
+\begin{gather*}
+\tr = -\frac{\omega(\omega+\beta)}{\omega+\gamma},\qquad \det = \omega(\beta-\gamma);\\
+\hat J(E^*) = \begin{pmatrix} -(\varepsilon+\hat\omega+\Rnot i^*) & -(1+\hat\omega)\\ \Rnot i^* & 0\end{pmatrix},\qquad
+\hat\tr\big|_{\varepsilon=0} = -\frac{\hat\omega(\hat\omega+\Rnot)}{1+\hat\omega},\quad \widehat{\det}\big|_{\varepsilon=0} = \hat\omega(\Rnot-1).
+\end{gather*}
+
+\section{Bifurcations}
+\textbf{Transcritical at $\Rnot = 1$}, independent of $\omega$: $i^*(\Rnot=1) = 0$, $\det J(E_0) = -(\mu+\omega)(\gamma+\mu)(\Rnot-1)$ changes sign, and $E_0$, $E^*$ exchange stability (as in M2).
+
+\textbf{Spiral $\leftrightarrow$ node in $\omega$} ($\mu=0$): $\Delta = \tr^2-4\det$, $\Delta\sim-4\omega(\beta-\gamma)<0$ as $\omega\to0$ and $\Delta/\omega^2\to1$ as $\omega\to\infty$. Hence spiral for slow waning (small $\omega$, long immunity) and node in the SIS limit. The crossing $\zeta=1$ is shown on the ``damping vs $\omega$'' tab.
+
+\textbf{Degenerate limit $\omega,\mu\to0$.} $E^*\to(1/\Rnot,0)$ and
+\[
+J(E^*) \to \begin{pmatrix}0&-\gamma\\0&0\end{pmatrix}\qquad(\text{nilpotent}).
+\]
+The isolated hyperbolic focus becomes the degenerate point of M1's line of equilibria. At $\omega = 0$ the system acquires the first integral $H$ and a continuum of equilibria; $\omega$ is a singular parameter.
+
+\section{Model-specific results}
+\textbf{Damping and period, $\omega\to0$} ($\mu=0$). The damping ratio and period are
+\[
+\zeta = \frac{-\tr}{2\sqrt{\det}} = \frac{\omega+\beta}{2(\omega+\gamma)}\sqrt{\frac{\omega}{\beta-\gamma}} \ \sim\ \frac{\beta}{2\gamma}\sqrt{\frac{\omega}{\beta-\gamma}}\ \to 0,\qquad
+T = \frac{2\pi}{\operatorname{Im}\lambda}\ \sim\ \frac{2\pi}{\sqrt{\omega(\beta-\gamma)}}\ \to\infty .
+\]
+Longer immunity gives weaker damping and longer inter-epidemic periods. Presets ($\beta=0.5$, $\gamma=0.1$): $\omega = 0.1$ gives $\zeta=0.75$, $T=47.5$\,d; $\omega=0.005$ gives $\zeta = 0.27$, $T=145.9$\,d; $\omega = 4\cdot10^{-4}$ gives $\zeta=0.079$, $T = 498$\,d.
+\begin{prop}[global stability, $\Rnot>1$]
+Every orbit with $i_0>0$ converges to $E^*$.
+\end{prop}
+\emph{Proof sketch.} Dulac with $B = 1/i$:
+\[
+\nabla\!\cdot(Bf) = \partial_s\Bigl(\frac{\mu(1-s)+\omega(1-s-i)}{i} - \beta s\Bigr) + \partial_i\bigl(\beta s-\gamma-\mu\bigr) = -\beta - \frac{\mu+\omega}{i} < 0
+\]
+on the simply connected $\Simplex^\circ$, so there are no periodic orbits there. On $\{i=0\}$, $\dot s = (\mu+\omega)(1-s)$ has none either.
+Poincaré--Bendixson: $\omega(x)\subset\Simplex$ is $E^*$, $E_0$, or a cycle of equilibria and connecting orbits.
+If $E_0\in\omega(x)$ then by Butler--McGehee $\omega(x)$ contains a point of $W^s(E_0)\setminus\{E_0\} = \{(s,0):s<1\}$ together with its full orbit. That orbit's backward branch leaves $\Simplex$ ($s\to-\infty$), contradicting compactness. Hence $\omega(x) = \{E^*\}$.
+
+\textbf{Recovering M1.} $\omega\to0$ with $\mu=0$: the field converges to M1's and $|H(t)-H(0)| = O(\omega t)$, so orbits stay near an M1 orbit for times $o(1/\omega)$. Their slow drift across $H$-levels winds them into $E^*$ near $(1/\Rnot,0)$.
+
+\section{Numerical scheme used on the website}
+\begin{itemize}
+  \item RK4 (fixed $h$) or Dormand--Prince 5(4) on $(s,i,r)$. $\mathbf 1^\top F = \mu(1-N)$ is affine, so $s+i+r\equiv1$ is kept to round-off (exactly conserved for $\mu=0$). Readout: $\max_t|s+i+r-1|$.
+  \item Horizon $T = \min\bigl(2\cdot10^5,\ \max(60/(\gamma+\mu),\ 14/|\operatorname{Re}\lambda|_{\min})\bigr)$. As $\omega\to0$, $|\operatorname{Re}\lambda|\approx\omega\beta/(2\gamma)$, so $T\propto1/\omega$.
+  \item The fast epidemic rate $(\gamma+\mu)(\Rnot-1)$ stays $O(1)$ while the slow rate is $O(\omega)$: stiff. The ``long immunity'' preset therefore uses adaptive RK45 (937 steps).
+  \item Period and decay rate are measured as in M2: crossings of $i = i^*$ and peak amplitudes in the linear regime. On all oscillating presets they match $2\pi/\operatorname{Im}\lambda$ and $-\operatorname{Re}\lambda$ within $0.1\,\%$ and $1\,\%$.
+\end{itemize}
+
+\section{Website mapping}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+on the page & mathematical object \\ \midrule
+sliders $\beta,\gamma,\omega,\mu$ ($\omega$ log-scale) / $\Rnot,\hat\omega,\varepsilon$ & parameters / dimensionless groups of \eqref{eq:m3nd} \\
+purple terms in the equations & waning flux $\omega r$ (into $S$, out of $R$) \\
+dashed blue curve / dashed red lines & nullclines $i = (\varepsilon+\hat\omega)(1-s)/(\Rnot s+\hat\omega)$ / $i=0$, $s=1/\Rnot$ \\
+``M1 orbits'' overlay & level sets of $H = s+i-\tfrac{\gamma}{\beta}\ln s$; orbit crosses them with $\dot H = \omega r(1-\gamma/(\beta s))$ \\
+$\lambda$-plane tab & $\lambda_\pm(E_0)$, $\lambda_\pm(E^*)$; loci as $\omega$ (default) or another parameter sweeps \\
+damping vs.\ $\omega$ tab & $\zeta(\omega)$, its small-$\omega$ asymptote, $\zeta = 1$ (spiral $\leftrightarrow$ node), $T(\omega)$ \\
+bifurcation tab & $i$-coordinate of $E_0$, $E^*$ vs.\ the swept parameter; exchange of stability at $\Rnot=1$ \\
+derived box & $J_0$, $J^*$, $\tr$, $\det$, $\lambda$, $\zeta$, $T$, $\omega\to0$ limit, Dulac divergence \\
+theory vs.\ simulation & $s(T)\to s^*$, $i(T)\to i^*$, $T_{\text{osc}}$, $-\operatorname{Re}\lambda$, $\max|s+i+r-1|$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{document}
