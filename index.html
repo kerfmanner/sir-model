@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The SIR family — epidemic models as dynamical systems</title>
+  <meta name="description" content="Interactive SIR-family models: every slider is a symbol in the equations, every derived number is a closed-form formula shown next to the simulation it predicts.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M3 29L3 3L29 29Z%27 fill=%27none%27 stroke=%27%234ea8ff%27 stroke-width=%272.5%27/%3E%3Cpath d=%27M24 27C17 6 9 9 4 27%27 fill=%27none%27 stroke=%27%23ff5d3d%27 stroke-width=%273%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="landing">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <main>
+    <h1>The SIR family <span>· epidemic models as dynamical systems</span></h1>
+    <p class="aim">
+      A companion site to a university project on dynamical systems and differential equations.
+      Each page is one model of the SIR family: an ODE, a Markov chain, a stochastic differential
+      equation or a reaction–diffusion PDE. Every slider is a symbol in the equations on the same page.
+      Every derived number (<span class="m">R_0</span>, equilibria, Jacobian eigenvalues, peak, final size,
+      extinction probability, wave speed) is computed from a closed-form formula and shown next to the
+      simulation it predicts, with the relative error. Each model has a short LaTeX note with the derivations.
+    </p>
+    <div class="links">
+      <a class="btn" href="https://github.com/kerfmanner/sir-model" target="_blank" rel="noopener">⌥ Source repository</a>
+      <a class="btn" href="models/sir.html">▶ Start with M1</a>
+    </div>
+    <section class="hier" id="hier"></section>
+    <h2 style="font-size:17px;margin:34px 0 4px">Models</h2>
+    <table class="models" id="models"></table>
+    <footer>
+      Colour code everywhere: <span style="color:var(--S)">S susceptible</span> ·
+      <span style="color:var(--I)">I infected</span> · <span style="color:var(--R)">R recovered</span>.
+      Presets are illustrative regimes, not real diseases. Static site, no build step: vanilla ES modules, Canvas 2D / WebGL2, KaTeX.
+    </footer>
+  </main>
+  <script type="module" src="js/pages/landing.js"></script>
+</body>
+</html>

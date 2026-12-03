@@ -1,0 +1,34 @@
+{
+  "id": "sir",
+  "number": 1,
+  "title": "Classic SIR",
+  "subtitle": "closed population",
+  "pdf": "01-sir.pdf",
+  "time": { "symbol": "t", "units": "\\mathrm{day}" },
+  "params": [
+    { "key": "beta", "symbol": "\\beta", "name": "transmission rate", "meaning": "infections per infective per day", "units": "\\mathrm{day}^{-1}", "min": 0.01, "max": 3, "step": 0.001, "default": 0.3, "scale": "log" },
+    { "key": "gamma", "symbol": "\\gamma", "name": "recovery rate", "meaning": "inverse mean infectious period", "units": "\\mathrm{day}^{-1}", "min": 0.01, "max": 1, "step": 0.001, "default": 0.1, "scale": "log" },
+    { "key": "s0", "symbol": "s_0", "name": "initial susceptible fraction", "meaning": "susceptible share at start", "units": "1", "min": 0.001, "max": 1, "step": 0.001, "default": 0.99, "scale": "linear", "role": "ic" },
+    { "key": "i0", "symbol": "i_0", "name": "initial infected fraction", "meaning": "infected share at start", "units": "1", "min": 1e-6, "max": 0.5, "step": 1e-6, "default": 0.01, "scale": "log", "role": "ic" }
+  ],
+  "nondim": {
+    "time": { "symbol": "\\tau", "def": "\\tau = \\gamma t", "label": "τ = γt", "scaleKey": "gamma" },
+    "held": ["gamma"],
+    "params": [
+      { "key": "R0", "symbol": "R_0", "name": "basic reproduction number", "meaning": "secondary cases per primary case", "def": "R_0 = \\beta/\\gamma", "units": "1", "min": 0.2, "max": 20, "step": 0.001, "default": 3, "scale": "log" },
+      "s0",
+      "i0"
+    ]
+  },
+  "numerics": [
+    { "key": "dt", "symbol": "\\Delta t", "name": "RK4 step", "meaning": "fixed integrator time step", "units": "\\mathrm{day}", "min": 0.001, "max": 2, "step": 0.001, "default": 0.1, "scale": "log" },
+    { "key": "tol", "symbol": "\\varepsilon_{\\mathrm{rel}}", "name": "RK45 tolerance", "meaning": "relative local error bound", "units": "1", "min": 1e-12, "max": 1e-3, "step": 1e-12, "default": 1e-8, "scale": "log" }
+  ],
+  "presets": [
+    { "name": "Baseline: R₀ = 3", "note": "single wave, ~94 % infected", "values": { "beta": 0.3, "gamma": 0.1, "s0": 0.99, "i0": 0.01 } },
+    { "name": "R₀ < 1: no outbreak", "note": "i decays from the start", "values": { "beta": 0.08, "gamma": 0.1, "s0": 0.99, "i0": 0.01 } },
+    { "name": "R₀ slightly > 1", "note": "slow, small, flat wave", "values": { "beta": 0.12, "gamma": 0.1, "s0": 0.999, "i0": 0.001 } },
+    { "name": "Herd immunity: R₀s₀ < 1", "note": "R₀ = 3 but s₀ < 1/R₀", "values": { "beta": 0.3, "gamma": 0.1, "s0": 0.3, "i0": 0.01 } },
+    { "name": "Large R₀ = 10", "note": "fast wave, s∞ ≈ e^{−R₀}", "values": { "beta": 1.0, "gamma": 0.1, "s0": 0.999, "i0": 0.001 } }
+  ]
+}

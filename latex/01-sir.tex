@@ -1,0 +1,136 @@
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+\begin{document}
+\notetitle{M1}{Classic SIR}{closed population, homogeneous mixing}{sir}
+
+\section{Setting}
+\begin{itemize}
+  \item State $(S,I,R)(t)\in[0,N]^3$, $N=S+I+R$; fractions $s=S/N,\ i=I/N,\ r=R/N$.
+  \item Closed population: $\dot N=0$ (no births, deaths, migration); time scale $\ll$ demographic scale.
+  \item Homogeneous mixing $\Rightarrow$ incidence $\beta SI/N = N\beta s i$.
+  \item Infectious period $T_I\sim\operatorname{Exp}(\gamma)$ $\Rightarrow$ recovery flux $\gamma I$, $\E T_I = 1/\gamma$.
+  \item Recovery confers permanent immunity: $R\to S$ flux $=0$.
+\end{itemize}
+\input{generated/sir-params.tex}
+
+\section{Model}
+\begin{equation}\label{eq:sir}
+\dot s = -\beta s i,\qquad \dot i = \beta s i - \gamma i,\qquad \dot r = \gamma i,\qquad (s,i,r)(0)=(s_0,i_0,1-s_0-i_0).
+\end{equation}
+Vector field $f(s,i) = \bigl(-\beta si,\ (\beta s-\gamma)i\bigr)$; $f\in C^\infty$ $\Rightarrow$ unique global solutions on $\Simplex$ (compact, invariant).
+
+\section{Invariants and reductions}
+\begin{align*}
+\tfrac{\dd}{\dd t}(s+i+r) &= -\beta si + \beta si - \gamma i + \gamma i = 0 &&\Rightarrow\ s+i+r\equiv 1,\ r = 1-s-i,\\
+s(t) &= s_0\exp\Bigl(-\beta\!\int_0^t i\Bigr) > 0, \quad i(t) = i_0\exp\Bigl(\int_0^t(\beta s-\gamma)\Bigr) > 0 &&\lab{(positivity)},\\
+\Simplex &= \{(s,i): s\ge0,\ i\ge0,\ s+i\le1\} &&\lab{(forward invariant; planar reduction)},\\
+\dot s \le 0,\ \dot r\ge 0 &\Rightarrow \sinf=\lim s,\ r_\infty=\lim r \text{ exist};\quad \gamma\!\int_0^\infty\! i = r_\infty-r_0\le 1 &&\Rightarrow\ i_\infty = 0.
+\end{align*}
+\textbf{First integral.} Orbit equation and its integral:
+\begin{gather*}
+\frac{\dd i}{\dd s} = \frac{(\beta s-\gamma)i}{-\beta si} = -1+\frac{1}{\Rnot s}
+\ \Rightarrow\ H(s,i) = s + i - \frac{\ln s}{\Rnot} = \text{const},\\
+\dot H = \dot s + \dot i - \frac{\dot s}{\Rnot s} = -\gamma i + \gamma i = 0 .
+\end{gather*}
+Orbits $=$ level sets $\{H=H_0\}$, explicitly $i = H_0 - s + \Rnot^{-1}\ln s$.
+
+\section{Nondimensionalization}
+$\tau = \gamma t$, ${}' = \dd/\dd\tau$, $\Rnot = \beta/\gamma$:
+\begin{equation*}
+s' = -\Rnot\, s i,\qquad i' = (\Rnot s - 1)\, i,\qquad r' = i .
+\end{equation*}
+Remaining groups: $\Rnot$ and the initial data $(s_0,i_0)$. Time unit $1/\gamma = \E T_I$. Rates in $\tau$-units: $\hat r = r/\gamma$, $\hat J = J/\gamma$.
+
+\section{Equilibria}
+\begin{align*}
+\dot s = 0 \iff s=0 \lor i = 0,\qquad \dot i = 0 \iff i=0 \lor s = 1/\Rnot
+\ \Rightarrow\ \mathcal E = \{(s,0): s\in[0,1]\}\quad\lab{(continuum, non-isolated)}.
+\end{align*}
+Nullclines: $\{\dot s=0\}=\{s=0\}\cup\{i=0\}$; $\{\dot i = 0\} = \{i=0\}\cup\{s=1/\Rnot\}$.
+
+\section{Linearization}
+\begin{align*}
+J(s,i) &= \begin{pmatrix} -\beta i & -\beta s\\ \beta i & \beta s-\gamma\end{pmatrix},\qquad
+J(s,0) = \begin{pmatrix} 0 & -\beta s\\ 0 & \beta s-\gamma\end{pmatrix},\\
+\tr J(s,0) &= \beta s - \gamma,\quad \det J(s,0) = 0,\quad \Delta = \tr^2 - 4\det = (\beta s-\gamma)^2,\\
+\lambda_1 &= 0,\ v_1 = (1,0)^\top \parallel \mathcal E;\qquad \lambda_2 = \beta s-\gamma,\ v_2 = (-\beta s,\ \beta s - \gamma)^\top.
+\end{align*}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+$s$ & $\lambda_2=\beta s-\gamma$ & type of $(s,0)\in\mathcal E$ \\ \midrule
+$s<1/\Rnot$ & $<0$ & normally hyperbolic, transversally attracting; Lyapunov stable, not asymptotically \\
+$s=1/\Rnot$ & $=0$ & $J$ nilpotent ($J^2=0$, $J\ne0$): degenerate \\
+$s>1/\Rnot$ & $>0$ & transversally repelling: unstable \\ \bottomrule
+\end{tabular}
+\end{center}
+Eigenvalue crossing: $\lambda_2(s_0) = \gamma(\Rnot s_0 - 1)$ crosses $\operatorname{Re}\lambda = 0$ at $\Rnot s_0 = 1$.
+
+\section{Bifurcations}
+No isolated equilibria; the threshold $\Rnot s_0 = 1$ is a transcritical bifurcation of the final-size map. Limit $s_0\to1$, $i_0\to0$, $z = 1-\sinf$:
+\begin{gather*}
+z = \Phi(z) \coloneqq 1 - e^{-\Rnot z},\qquad \Phi'(0) = \Rnot
+\ \Rightarrow\ \begin{cases} z=0 \text{ stable}, & \Rnot<1,\\ z=0 \text{ unstable},\ z^*>0 \text{ stable}, & \Rnot>1,\end{cases}\\
+z^* = 2(\Rnot-1) + O\bigl((\Rnot-1)^2\bigr)\why{expand $\Phi$ to $O(z^2)$ at $\Rnot = 1+\varepsilon$}.
+\end{gather*}
+
+\section{Model-specific results}
+\textbf{Threshold.} $\dot i\,\big|_{t=0} = (\beta s_0-\gamma)i_0 \gtrless 0 \iff \Rnot s_0 \gtrless 1$; since $\dot s<0$, $i$ is unimodal.
+
+\textbf{Early phase.} Linearize at $(s_0,0)$: $\dot i = (\beta s_0 - \gamma)i + O(i^2)$
+\[
+i(t) \approx i_0 e^{rt},\qquad r = \beta s_0-\gamma = \gamma(\Rnot s_0 - 1),\qquad T_2 = \ln 2/r .
+\]
+\textbf{Peak.} $\dot i = 0 \iff s = 1/\Rnot$ (if $\Rnot s_0 > 1$); $H(1/\Rnot,\imax) = H(s_0,i_0)$:
+\begin{align*}
+\imax &= s_0 + i_0 - \tfrac{1}{\Rnot}\ln s_0 - \tfrac{1}{\Rnot} + \tfrac{1}{\Rnot}\ln\tfrac{1}{\Rnot}
+       = s_0 + i_0 - \tfrac{1}{\Rnot} - \tfrac{1}{\Rnot}\ln(\Rnot s_0)\qquad(\Rnot s_0>1;\ \text{else } \imax = i_0).
+\end{align*}
+\textbf{Final size.} $i_\infty = 0$, $H(\sinf,0) = H(s_0,i_0)$:
+\begin{equation}\label{eq:final}
+\ln\frac{s_0}{\sinf} = \Rnot\,(s_0+i_0-\sinf) \ \overset{r_0=0}{=}\ \Rnot(1-\sinf).
+\end{equation}
+\begin{rem}
+The task statement gives the right-hand form, valid only for $r_0 = 0$. The site uses the general form ($s_0+i_0<1$ is allowed).
+\end{rem}
+Existence and uniqueness: $g(x) = \ln(s_0/x) - \Rnot(s_0+i_0-x)$, $g'' = x^{-2}>0$, $\arg\min g = 1/\Rnot$, $g(0^+) = +\infty$, $g(\min(s_0,1/\Rnot)) \le g(s_0) = -\Rnot i_0 < 0$ $\Rightarrow$ unique root $\sinf\in(0,\min(s_0,1/\Rnot))$.
+Attack rate $1-\sinf$; overshoot $1-\sinf > 1 - 1/\Rnot$ (herd-immunity threshold).
+
+\textbf{Herd immunity.} $\dot i < 0 \iff s < 1/\Rnot \iff$ immune fraction $> 1-1/\Rnot$.
+
+\section{Numerical scheme used on the website}
+State $y=(s,i,r)$, $y' = F(y)$, classical RK4 with fixed step $h = \Delta t$:
+\begin{align*}
+k_1 &= F(y_n),\ k_2 = F(y_n+\tfrac h2 k_1),\ k_3 = F(y_n + \tfrac h2 k_2),\ k_4 = F(y_n + hk_3),\quad
+y_{n+1} = y_n + \tfrac h6(k_1+2k_2+2k_3+k_4).
+\end{align*}
+\begin{itemize}
+  \item Local error $O(h^5)$, global $O(h^4)$.
+  \item Linear stability: $h\lambda\in\{z:|1+z+\tfrac{z^2}{2}+\tfrac{z^3}{6}+\tfrac{z^4}{24}|\le1\}\supset[-2.785,0]$. Shown on the page: $h\max_{\text{orbit}}|\lambda(J)|$.
+  \item Linear invariant: $\mathbf 1^\top F\equiv0 \Rightarrow \mathbf 1^\top k_j = 0\ \forall j \Rightarrow s_n+i_n+r_n = 1$ up to round-off. $H$ drifts by $O(h^4)$: plotted live as $\max_t|H-H_0|$.
+  \item Adaptive alternative: Dormand–Prince 5(4), FSAL. Accept if $\|e_j/(\varepsilon_a + \varepsilon_r|y_j|)\|_{\mathrm{RMS}}\le1$; next step $h\leftarrow h\cdot\min(5,\max(0.2,\ 0.9\|e\|^{-1/5}))$.
+  \item Stop: $\dot i<0$ and $i<10^{-6}\max_t i$. Then $\sinf = s(T)e^{-\beta\int_T^\infty i}$, $\int_T^\infty i \approx i(T)/(\gamma-\beta\sinf)$: relative error $<10^{-6}$.
+  \item Final-size root: bisection for $u=\ln\sinf$ on $g(e^u)=0$, then Newton polish.
+\end{itemize}
+
+\section{Website mapping}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+on the page & mathematical object \\ \midrule
+sliders $\beta,\gamma$ / $\Rnot$; $s_0, i_0$ & parameters / dimensionless group; initial data (also: click in the plane) \\
+dimensional $\leftrightarrow$ dimensionless toggle & $(\beta,\gamma,t)\leftrightarrow(\Rnot,\tau=\gamma t)$; identical orbits \\
+particle flow, colour $\propto|f|$ & vector field $f(s,i)$ on $\Simplex$ \\
+dashed blue / red lines & nullclines $\dot s=0$ ($s=0$) / $\dot i=0$ ($s=1/\Rnot$) \\
+thin grey curves & level sets of $H$; orbit lies on the highlighted level $H=H_0$ \\
+solid / dashed segment on $i=0$ & $\mathcal E$: transversally attracting ($s<1/\Rnot$) / repelling ($s>1/\Rnot$) \\
+half-filled marker & non-isolated equilibrium $(\sinf,0)$ (hover: $\lambda_{1,2}$) \\
+arrow at the head & tangent vector $f(s(t),i(t))$ \\
+$\lambda$-plane & $\lambda_2(s) = \beta s-\gamma$ on $[-\gamma,\beta-\gamma]$; crossing $\operatorname{Re}\lambda=0$ at $\Rnot s_0=1$ \\
+dashed curve on the log time series & $i_0e^{rt}$ \\
+final-size tab & $1-\sinf(\Rnot)$ from \eqref{eq:final}, limit $z = 1-e^{-\Rnot z}$, threshold $1-1/\Rnot$ \\
+theory vs.\ simulation & $\imax$, $s(t_{\text{peak}})=1/\Rnot$, $\sinf$, $T_2$, $\max|H-H_0|$, $\max|s+i+r-1|$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{document}

@@ -1,0 +1,53 @@
+% Shared preamble for the SIR-family notes. Each note: \documentclass[10pt,a4paper]{article} \input{preamble}
+\usepackage[a4paper,margin=1.9cm,top=1.6cm,bottom=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage[colorlinks,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist{nosep,leftmargin=1.4em}
+\allowdisplaybreaks
+
+% ───────── notation ─────────
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Rnot}{R_0}
+\newcommand{\sinf}{s_\infty}
+\newcommand{\imax}{i_{\max}}
+\newcommand{\Simplex}{\Delta}
+\newcommand{\Lap}{\nabla^2}
+\newcommand{\why}[1]{\qquad\text{\small(#1)}}     % step label in derivation chains
+\newcommand{\lab}[1]{\text{\small #1}}             % short phrase label
+\newcommand{\cstar}{c^{*}}
+\newcommand{\site}{\href{https://kerfmanner.github.io/sir-model/}{kerfmanner.github.io/sir-model}}
+\newcommand{\repo}{\href{https://github.com/kerfmanner/sir-model}{github.com/kerfmanner/sir-model}}
+
+\theoremstyle{plain}\newtheorem*{prop}{Proposition}
+\theoremstyle{remark}\newtheorem*{rem}{Remark}
+
+% compact title block: \notetitle{M1}{Classic SIR}{closed population}{sir}
+\newcommand{\notetitle}[4]{%
+  \begin{center}
+    {\Large\bfseries #1 \,·\, #2}\\[2pt]
+    {\small #3 \quad·\quad interactive page: \href{https://kerfmanner.github.io/sir-model/models/#4.html}{models/#4.html} \quad·\quad source: \repo}
+  \end{center}\vspace{-4pt}}
+
+% compact sections
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.0ex \@plus -.5ex}{0.8ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.4ex \@plus -.3ex}{0.4ex}{\normalfont\normalsize\bfseries}}
+\makeatother
