@@ -1,0 +1,23 @@
+% Generated from params/sir-vital.json by scripts/gen-latex-params.mjs. Do not edit by hand.
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l X l l l@{}}
+\toprule
+symbol & name & meaning & units & slider range & default \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{model parameters and initial data}} \\
+$\beta$ & transmission rate & infections per infective per day & $\mathrm{day}^{-1}$ & $[0.01,\ 3]$ log & $0.5$ \\
+$\gamma$ & recovery rate & inverse mean infectious period & $\mathrm{day}^{-1}$ & $[0.01,\ 1]$ log & $0.1$ \\
+$\mu$ & birth = death rate & inverse mean lifetime & $\mathrm{day}^{-1}$ & $[10^{-5},\ 0.3]$ log & $0.005$ \\
+$s_0$ & initial susceptible fraction & susceptible share at start & -- & $[0.001,\ 1]$ & $0.99$ \\
+$i_0$ & initial infected fraction & infected share at start & -- & $[10^{-6},\ 0.5]$ log & $0.01$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{dimensionless mode: $\tau = (\gamma+\mu)\, t$, held fixed: $\gamma+\mu$}} \\
+$R_0$ & basic reproduction number ($R_0 = \beta/(\gamma+\mu)$) & secondary cases per primary case & -- & $[0.2,\ 20]$ log & $4.76$ \\
+$\varepsilon$ & demographic time-scale ratio ($\varepsilon = \mu/(\gamma+\mu)$) & mean infectious period over lifetime & -- & $[10^{-5},\ 0.95]$ log & $0.0476$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{numerical settings}} \\
+$\Delta t$ & RK4 step & fixed integrator time step & $\mathrm{day}$ & $[0.001,\ 5]$ log & $0.1$ \\
+$\varepsilon_{\mathrm{rel}}$ & RK45 tolerance & relative local error bound & -- & $[10^{-12},\ 0.001]$ log & $10^{-8}$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
