@@ -1,0 +1,15 @@
+{
+  "name": "sir-model",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive SIR-model family: every visual tied to the differential equations.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "gen": "node scripts/gen-latex-params.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "katex": "0.19.1"
+  }
+}
