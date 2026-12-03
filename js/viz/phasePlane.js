@@ -61,6 +61,10 @@ export class PhasePlane {
   setField(g) { this.field = g; this._estimateSpeed(); }
   setScene(scene) { this.scene = { ...this.scene, ...scene }; this.drawBG(); }
   setTrajectory(cur, prev = []) { this.cur = cur; this.prev = prev; }
+  /** Extra sample paths drawn under the orbit (e.g. stochastic runs): [{xs, ys, color, alpha, width}]. */
+  setPaths(paths) { this.paths = paths; }
+  /** Grid index at which every sample path gets a head dot (null: none). */
+  setPathHead(k) { this.pathK = k; }
   setHead(k, s, i) { this.headK = k; this.head = [s, i]; }
   setParticles(on, n) {
     this.o.particles = on;
@@ -241,6 +245,13 @@ export class PhasePlane {
     c.clearRect(0, 0, this.w, this.h);
     const X = (s) => this.X(s), Y = (i) => this.Y(i);
     c.lineJoin = 'round'; c.lineCap = 'round';
+    for (const p of this.paths || []) {
+      c.strokeStyle = rgba(p.color, p.alpha ?? 0.3); c.lineWidth = p.width || 1;
+      drawArr(c, p.xs, p.ys, 0, p.xs.length, X, Y);
+    }
+    if (this.paths && this.pathK != null) {
+      for (const p of this.paths) { const k = Math.min(p.xs.length - 1, this.pathK); markerAt(c, X(p.xs[k]), Y(p.ys[k]), { style: 'filled', color: rgba(p.color, 0.9), r: 2.3 }); }
+    }
     this.prev.forEach((tr, k) => {
       c.strokeStyle = rgba(C.traj, Math.max(0.12, 0.42 - 0.06 * k)); c.lineWidth = 1.3;
       drawArr(c, tr.xs, tr.ys, 0, tr.xs.length, X, Y);

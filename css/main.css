@@ -177,7 +177,8 @@ table.tv { width: 100%; border-collapse: collapse; font-size: 12px; }
 table.tv th { font-weight: 500; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; text-align: right; padding: 2px 4px; border-bottom: 1px solid var(--line); }
 table.tv th:first-child { text-align: left; }
 table.tv td { padding: 3px 4px; text-align: right; font-family: var(--mono); font-size: 11.5px; white-space: nowrap; border-bottom: 1px solid #121823; }
-table.tv td:first-child { text-align: left; font-family: var(--font); }
+table.tv td:first-child { text-align: left; font-family: var(--font); white-space: normal; }
+table.tv td:first-child .note { display: block; font-size: 10.5px; line-height: 1.25; color: var(--faint); white-space: normal; }
 table.tv td.e.good { color: var(--ok); }
 table.tv td.e.mid { color: var(--warn); }
 table.tv td.e.bad { color: var(--bad); }

@@ -98,9 +98,10 @@ export function jacHTML(r) {
     `<div class="wide">${tex(eigTex(an))} ${clsPill(an.cls)}</div>` + (r.note ? `<div class="n">${r.note}</div>` : '');
 }
 
-/** Theory-vs-simulation table. rows: {tex, pred, meas, err, abs?, note?} */
+/** Theory-vs-simulation table. rows: {tex, pred, meas, err, abs?, note?, grade?}; grade overrides the colour (statistical rows). */
 export function renderTheory(host, rows) {
   const cls = (r) => {
+    if (r.grade) return r.grade;
     if (!Number.isFinite(r.err)) return '';
     if (r.abs) return r.err < 1e-6 ? 'good' : r.err < 1e-3 ? 'mid' : 'bad';
     return r.err < 5e-3 ? 'good' : r.err < 5e-2 ? 'mid' : 'bad';

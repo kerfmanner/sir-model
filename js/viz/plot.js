@@ -61,12 +61,12 @@ export class Plot {
   invX(px) { const a = this.tx(this.x0), b = this.tx(this.x1), u = a + (px - this.pl) / (this.pr - this.pl) * (b - a); return this.o.xLog ? 10 ** u : u; }
   invY(py) { const a = this.ty(this.y0), b = this.ty(this.y1), u = a + (this.pb - py) / (this.pb - this.pt) * (b - a); return this.o.yLog ? 10 ** u : u; }
 
-  /** Clear and draw frame, grid, ticks, axis labels. */
-  begin() {
+  /** Clear (unless clear = false: a second panel on the same canvas) and draw frame, grid, ticks, axis labels. */
+  begin(clear = true) {
     this.resize();
     const c = this.ctx;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    c.clearRect(0, 0, this.w, this.h);
+    if (clear) c.clearRect(0, 0, this.w, this.h);
     c.font = '10.5px Inter, system-ui, sans-serif';
     c.textBaseline = 'middle';
     // x ticks
