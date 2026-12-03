@@ -66,15 +66,15 @@ export function odeFinal(p) { const q = odeInit(p); return q.s0 - M1.finalSize(R
 
 /**
  * CLT for major outbreaks (Markovian infectious period, I₀ = o(N)): the epidemic runs among the
- * N' = s₀N initial susceptibles with R = R₀s₀; with 1 − τ = e^{−Rτ},
- *   √N'(Z/N' − τ) → N(0, σ²),  σ² = τ(1−τ)(1 + R²(1−τ)) / (1 − R(1−τ))².
+ * N' = s₀N initial susceptibles with R = R₀s₀; with 1 − ζ = e^{−Rζ},
+ *   √N'(Z/N' − ζ) → N(0, σ²),  σ² = ζ(1−ζ)(1 + R²(1−ζ)) / (1 − R(1−ζ))².
  * Returned as the standard deviation of Z/N.
  */
 export function cltSd(p) {
   const R = Reff(p), s0 = counts(p).S / p.N;
   if (!(R > 1)) return NaN;
-  const tau = 1 - M1.finalSize(R, 1, 0), u = 1 - tau;
-  const sig2 = tau * u * (1 + R * R * u) / (1 - R * u) ** 2;
+  const zeta = 1 - M1.finalSize(R, 1, 0), u = 1 - zeta;
+  const sig2 = zeta * u * (1 + R * R * u) / (1 - R * u) ** 2;
   return Math.sqrt(sig2 * s0 / p.N);
 }
 
@@ -304,7 +304,7 @@ export function derived(p, mode, ens, num) {
     { tex: 'z_\\infty = s_0 - s_\\infty', value: z, note: 'ODE final size (new infections per capita)' },
     { tex: 'N z_\\infty', value: z * p.N, note: 'expected cases in a major outbreak' },
   );
-  if (Re > 1) rows.push({ tex: '\\operatorname{sd}(Z/N) = \\sigma\\sqrt{s_0/N}', value: sd, note: 'σ² = τ(1−τ)(1+R²(1−τ))/(1−R(1−τ))²' });
+  if (Re > 1) rows.push({ tex: '\\operatorname{sd}(Z/N) = \\sigma\\sqrt{s_0/N}', value: sd, note: 'σ² = ζ(1−ζ)(1+R²(1−ζ))/(1−R(1−ζ))², 1−ζ = e^{−Rζ}' });
   rows.push(
     { tex: 'i_{\\max}', value: pk.imax, note: 'ODE peak' },
     { tex: '1/\\sqrt N', value: 1 / Math.sqrt(p.N), note: 'scale of the fluctuations around the ODE (Kurtz)' },

@@ -1,0 +1,133 @@
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+\begin{document}
+\notetitle{M4}{Stochastic SIR}{continuous-time Markov chain, its diffusion and deterministic limits}{stochastic-sir}
+
+\section{Setting}
+\begin{itemize}
+  \item $N$ individuals, counts $(S,I,R)(t)\in\N^3$, $S+I+R = N$. Homogeneous mixing as in M1.
+  \item Each $S$--$I$ pair transmits at rate $\beta/N$. Each infective recovers at rate $\gamma$. All waiting times are exponential, so $(S,I)$ is a continuous-time Markov chain.
+  \item Initial data $I(0) = I_0$, $R(0) = \operatorname{round}(r_0N)$, $S(0) = N-I_0-R(0)$; $s_0 = S(0)/N$, $R = \Rnot s_0$ with $\Rnot = \beta/\gamma$.
+\end{itemize}
+\input{generated/stochastic-sir-params.tex}
+
+\section{Model}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}\toprule
+event & jump $\nu_j$ in $(S,I)$ & propensity $a_j$ & ODE term \\ \midrule
+infection & $(-1,+1)$ & $a_1 = \beta S I/N$ & $\beta s i$ \\
+recovery & $(0,-1)$ & $a_2 = \gamma I$ & $\gamma i$ \\ \bottomrule
+\end{tabular}
+\end{center}
+Kolmogorov forward (master) equation for $P_{S,I}(t) = \Prob\bigl(S(t)=S, I(t)=I\bigr)$:
+\[
+\frac{\dd}{\dd t}P_{S,I} = \frac{\beta}{N}(S+1)(I-1)\,P_{S+1,I-1} + \gamma(I+1)\,P_{S,I+1} - \Bigl(\frac{\beta}{N}SI+\gamma I\Bigr)P_{S,I}.
+\]
+Every state with $I = 0$ is absorbing; all others are transient.
+
+\section{Invariants and reductions}
+\begin{itemize}
+  \item $S+I+R\equiv N$ exactly ($\mathbf 1^\top\nu_j = 0$ on $(S,I,R)$). $S$ is non-increasing and $S+I$ is non-increasing.
+  \item Absorption is certain: at most $2S(0)+I_0$ events occur (each susceptible is infected at most once, and each infective recovers once).
+  \item Embedded jump chain: $\Prob(\text{infection}\mid S,I) = a_1/(a_1+a_2) = \Rnot S/(\Rnot S+N)$. It depends on $\Rnot$, $N$ and the state only. Time enters only through the holding times $\operatorname{Exp}(a_1+a_2)$.
+  \item Drift: $\sum_j\nu_j a_j = N\bigl(-\beta s i,\ \beta s i-\gamma i\bigr)$ with $(s,i) = (S,I)/N$, i.e.\ $N\times$ the M1 vector field. $X(t)-X(0)-\int_0^t\sum_j\nu_ja_j(X)\,\dd u$ is a martingale.
+  \item Moments do not close: $\tfrac{\dd}{\dd t}\E I = \tfrac{\beta}{N}\E[SI]-\gamma\E I\ne \tfrac\beta N\E S\,\E I - \gamma\E I$. The ensemble mean is \emph{not} the ODE solution: compare the mean and band on the page.
+\end{itemize}
+
+\section{Nondimensionalization}
+$\tau = \gamma t$: $a_1/\gamma = \Rnot SI/N$, $a_2/\gamma = I$. The remaining groups are $\Rnot$, $N$, $I_0$, $r_0$.
+In density units $x = X/N$ the chain is \emph{density dependent}: $a_j(X) = N\alpha_j(X/N)$, with $\alpha_1 = \Rnot s i$, $\alpha_2 = i$. This is the setting of Kurtz's theorems (§8), with small parameter $N^{-1/2}$.
+
+\section{Equilibria}
+Chain: the absorbing set $\{I = 0\} = \{(S,0)\}$. No stationary distribution other than mixtures of point masses on it, so long-run behaviour is entirely transient. The quantities of interest are absorption probabilities and the final size $Z = S(0)-S(\infty)$.
+Deterministic limit: M1's line of equilibria $\{(s,0)\}$, attracting for $s<1/\Rnot$.
+
+\section{Linearization: the early branching process}
+While $I\ll N$, $S\approx S(0)$, the chain is close to a linear birth--death process: birth rate $\beta s_0$ and death rate $\gamma$ per infective (Galton--Watson in the embedded chain).
+An infective's offspring count is geometric:
+\[
+\Prob(k) = \tfrac{1}{1+R}\bigl(\tfrac{R}{1+R}\bigr)^k,\qquad
+f(x) = \sum_k \Prob(k)x^k = \frac{1}{1+R(1-x)},\qquad f'(1) = R,\quad \Var = R(1+R).
+\]
+The extinction probability is the smallest fixed point of $f$; the fixed points are $x = 1$ and $x = 1/R$. With $I_0$ independent ancestors:
+\begin{equation}\label{eq:q}
+q = \Prob(\text{minor outbreak}) \approx \min(1,1/R)^{I_0},\qquad R = \Rnot s_0 .
+\end{equation}
+
+\section{Bifurcations}
+$f'(1) = R$ and $f'(1/R) = 1/R$, so the two fixed points of the map $x\mapsto f(x)$ exchange stability at $R=1$: a transcritical bifurcation of the generating-function map. It is the stochastic counterpart of M1's threshold $\Rnot s_0 = 1$ and of the final-size map $z = 1-e^{-\Rnot z}$.
+As $N\to\infty$ the final-size distribution converges to $q\,\delta_0 + (1-q)\,\delta_{z_\infty}$, which is bimodal for $R>1$.
+
+\section{Model-specific results}
+\textbf{Minor outbreaks.} A minor outbreak with $n$ births needs $n+I_0$ deaths, with the infective count staying positive until the last event. By the ballot theorem,
+\begin{gather*}
+\Prob(Z=n) = \frac{I_0}{2n+I_0}\binom{2n+I_0}{n}p^n(1-p)^{n+I_0},\qquad p = \frac{R}{1+R};\\
+\sum_n\Prob(Z=n) = \min(1,1/R)^{I_0},\qquad \E[Z\mid\text{minor}] = \frac{I_0}{R-1}\quad(R>1).
+\end{gather*}
+Conditioned on extinction, a supercritical birth--death process is the subcritical one with the two rates swapped (offspring mean $1/R$). This gives the mean.
+
+\textbf{Law of large numbers} (Kurtz 1970). For density-dependent chains with Lipschitz $\alpha_j$ and $X_N(0)/N\to x_0$:
+$\sup_{t\le T}|X_N(t)/N - x(t)|\to0$ in probability, where $x$ solves the M1 ODE. A \emph{fixed} initial fraction $i_0>0$ is needed: with $I_0 = O(1)$ the early phase stays random (§6) and only produces a random time shift.
+
+\textbf{Fluctuations} (Kurtz 1971). $\sqrt N\bigl(X_N/N - x\bigr)\Rightarrow$ a Gaussian process $\xi$ with $\dd\xi = J(x)\xi\,\dd t + \sqrt{\mathcal B(x)}\,\dd W$, where $\mathcal B = \sum_j\nu_j\nu_j^\top\alpha_j$. Hence $\E\sup_t|X_N/N - x| \sim cN^{-1/2}$.
+Site and tests: exact SSA, $i_0 = 0.05$, $N = 10^2,\dots,10^5$; fitted log--log slope $-0.49$.
+
+\textbf{Major outbreaks: final size} (Andersson \& Britton 2000, ch.\ 4). With $1-\zeta = e^{-R\zeta}$:
+\[
+\sqrt{N s_0}\Bigl(\frac{Z}{N s_0} - \zeta\Bigr) \Rightarrow \mathcal N(0,\sigma^2),\qquad
+\sigma^2 = \frac{\zeta(1-\zeta)\bigl(1+R^2(1-\zeta)\bigr)}{\bigl(1-R(1-\zeta)\bigr)^2}.
+\]
+The $R^2$ term is $c_v^2R^2$ with $c_v = 1$ for exponential infectious periods. Check: $N = 10^4$, $R = 2$, $M = 2\cdot10^4$ runs gives $\operatorname{sd}(Z/N) = 9.118\cdot10^{-3}$ against $9.128\cdot10^{-3}$ ($-0.15$ SE).
+
+\textbf{Validation of \eqref{eq:q}} (exact SSA, $N = 10^4$, $M = 2000$, seed $1$ fixed in advance; minor $\iff Z < Nz_\infty/2$):
+\begin{center}\small
+\begin{tabular}{@{}ccccc@{\qquad}ccccc@{}}\toprule
+$\Rnot$ & $I_0$ & $q$ & $\hat q$ & 95\,\% Wilson CI & $\Rnot$ & $I_0$ & $q$ & $\hat q$ & 95\,\% Wilson CI\\ \midrule
+1.5 & 1 & 0.6667 & 0.6815 & [0.6608, 0.7016] & 2 & 3 & 0.1251 & 0.1200 & [0.1065, 0.1350]\\
+1.5 & 3 & 0.2966 & 0.2945 & [0.2749, 0.3149] & 3 & 1 & 0.3334 & 0.3345 & [0.3142, 0.3555]\\
+2 & 1 & 0.5001 & 0.4965 & [0.4746, 0.5184] & 3 & 3 & 0.0371 & 0.0360 & [0.0287, 0.0451]\\ \bottomrule
+\end{tabular}
+\end{center}
+All six intervals contain $q$. The page re-runs this set in its worker and gets identical numbers: the same seeds and the same code.
+
+\section{Numerical schemes used on the website}
+\begin{algorithm}[H]\small
+\caption{Gillespie direct method (exact)}
+\begin{algorithmic}[1]
+\While{$I>0$}
+  \State $a_1\gets\beta SI/N$, $a_2\gets\gamma I$, $a_0\gets a_1+a_2$; draw $U_1,U_2\sim\mathcal U(0,1)$
+  \State $t\gets t-\ln U_1/a_0$ \Comment{holding time $\sim\operatorname{Exp}(a_0)$}
+  \State \textbf{if} $U_2a_0<a_1$ \textbf{then} $(S,I)\gets(S-1,I+1)$ \textbf{else} $I\gets I-1$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+\begin{itemize}
+  \item \textbf{Binomial $\tau$-leap} (default for $N>10^4$; cost independent of $N$):
+  $\Delta_{\text{inf}}\sim\operatorname{Bin}\bigl(S,1-e^{-\beta I\Delta t/N}\bigr)$, $\Delta_{\text{rec}}\sim\operatorname{Bin}\bigl(I,1-e^{-\gamma\Delta t}\bigr)$.
+  Counts stay integers in range, and the first two moments match the chain to $O(\Delta t)$. Freezing $I$ over a step biases the final size by $O(\Delta t)$. Measured at $N=10^6$, $\Rnot=2.5$: $+2.87,\,1.51,\,0.54,\,0.34$ CLT standard deviations for $\Delta t = 0.1,\,0.05,\,0.02,\,0.01$\,d, against $0.18\pm0.20$ for SSA. Default $\Delta t = 0.01$\,d.
+  \item \textbf{CLE, Euler--Maruyama}: $X_{n+1} = X_n + \sum_j\nu_j\bigl(a_j\Delta t + \sqrt{a_j\Delta t}\,Z_j\bigr)$, $Z_j\sim\mathcal N(0,1)$ i.i.d. This reproduces $\mathcal B = \begin{psmallmatrix} a_1 & -a_1\\ -a_1 & a_1+a_2\end{psmallmatrix}$. Strong order $\tfrac12$, weak order 1. Absorbing at $I\le0$; increments are clipped so that $S\ge0$ and $R\ge0$. Unlike the chain, $S$ can increase.
+  \item Random numbers: xoshiro128**, run $k$ seeded from $(\text{seed},k)$. Exact Poisson (PTRS) and binomial (BTRS) samplers (Hörmann 1993).
+  \item Ensembles run in a Web Worker in 50\,ms chunks with partial summaries. Bands are pointwise 5--95\,\% quantiles on 300 grid times. The theory table grades estimates by their distance in standard errors.
+\end{itemize}
+
+\section{Website mapping}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+on the page & mathematical object \\ \midrule
+sliders $\beta,\gamma$ / $\Rnot$; $N$; $I_0$, $r_0$ & propensities $a_1, a_2$; system size; initial state \\
+method selector, $M$, $\Delta t$, seed & SSA / $\tau$-leap / CLE; ensemble size; step; reproducible stream \\
+particles, gold orbit & deterministic limit $x(t)$ (M1 field) \\
+thin red / grey paths, moving dots & sample paths $(S,I)/N$ of major / minor outbreaks at time $t$ \\
+time series: solid, band, dashed & ensemble mean, pointwise 90\,\% band (all runs or major only), ODE \\
+final-size tab & histogram of $Z$: minor part vs.\ ballot-theorem pmf, major part vs.\ CLT normal around $z_\infty$ \\
+extinction tab & $\min(1,1/R)^{I_0}$ vs.\ $\hat q$ with Wilson CIs; validation set of §8 \\
+Kurtz tab & $\E\sup_t|I/N-i|$ vs.\ $N$ (log--log), fitted slope vs.\ $-\tfrac12$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+{\footnotesize\textbf{References.} H.~Andersson, T.~Britton, \emph{Stochastic Epidemic Models and Their Statistical Analysis}, Springer 2000.
+T.~G.~Kurtz, Solutions of ordinary differential equations as limits of pure jump Markov processes, \emph{J.\ Appl.\ Prob.} 7 (1970); Limit theorems for sequences of jump Markov processes approximating ordinary differential processes, \emph{J.\ Appl.\ Prob.} 8 (1971).
+D.~T.~Gillespie, Exact stochastic simulation of coupled chemical reactions, \emph{J.\ Phys.\ Chem.} 81 (1977).
+W.~Hörmann, The generation of binomial random variates, \emph{J.\ Stat.\ Comput.\ Simul.} 46 (1993).}
+\end{document}

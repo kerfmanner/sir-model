@@ -13,7 +13,7 @@ simulation it predicts, with the relative error.
 | M1 | Classic SIR | [`models/sir.html`](models/sir.html) | [`latex/01-sir.tex`](latex/01-sir.tex) | first integral *H*, peak, final size, threshold R₀s₀ = 1, line of non-isolated equilibria |
 | M2 | SIR with vital dynamics | [`models/sir-vital.html`](models/sir-vital.html) | [`latex/02-sir-vital.tex`](latex/02-sir-vital.tex) | endemic equilibrium, transcritical bifurcation at R₀ = 1, Lyapunov function, Dulac criterion |
 | M3 | SIRS | [`models/sirs.html`](models/sirs.html) | [`latex/03-sirs.tex`](latex/03-sirs.tex) | waning immunity, damping of the endemic spiral, ω → 0 limit |
-| M4 | Stochastic SIR | `models/stochastic-sir.html` | `latex/04-stochastic-sir.tex` | Gillespie / τ-leap / CLE, extinction probability (1/R₀)^I₀, Kurtz N^{-1/2} scaling |
+| M4 | Stochastic SIR | [`models/stochastic-sir.html`](models/stochastic-sir.html) | [`latex/04-stochastic-sir.tex`](latex/04-stochastic-sir.tex) | Gillespie / τ-leap / CLE, extinction probability (1/R₀)^I₀, Kurtz N^{-1/2} scaling |
 | M5 | Spatial SIR (PDE) | `models/spatial-sir.html` | `latex/05-spatial-sir.tex` | travelling fronts, c* = 2√(D_i(βs₀ − γ)) |
 | M6 | Spatial SIRS | `models/spatial-sirs.html` | `latex/06-spatial-sirs.tex` | excitable medium, spiral waves |
 | M7 | Lattice model (optional) | `models/lattice.html` | `latex/07-lattice.tex` | probabilistic cellular automaton vs. mean field |
@@ -56,11 +56,12 @@ deploys it to GitHub Pages. One-time setup: in the repository settings, set
 index.html                 landing page: model hierarchy + table
 models/<id>.html           one page per model (thin HTML shell)
 params/<id>.json           single source of truth for parameters (sliders AND LaTeX tables)
-js/core/                   PRNG (xoshiro128**), RK4 / Dormand–Prince, roots, 2×2 eigen-analysis, statistics, stochastic + PDE steppers
+js/core/                   PRNG (xoshiro128**, exact Poisson/binomial), RK4 / Dormand–Prince, roots, 2×2 eigen-analysis, statistics
 js/models/<id>.js          model: RHS, Jacobian, equilibria, closed forms, KaTeX equations, (non)dimensional maps
 js/viz/                    phase plane + windy particles, plots, eigenvalue plane, bifurcation diagram, spatial grid
 js/ui/                     sliders, equation panel (term ↔ slider linking), layout, URL-hash state
-js/pages/                  page composition (odePage.js is shared by M1–M3)
+js/pages/                  page composition (odePage.js is shared by M1–M3; stochastic.js is M4)
+js/workers/                Web Workers (stochastic ensembles run off the main thread, same code as the tests)
 latex/                     preamble.tex, NN-<id>.tex, generated/ (tables), checks/ (SymPy)
 tests/                     node --test suites
 scripts/                   gen-latex-params.mjs, check-latex-logs.mjs, build-site.sh

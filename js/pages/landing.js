@@ -12,7 +12,7 @@ export const MODELS = [
   { n: 3, id: 'sirs', pdf: '03-sirs.pdf', title: 'SIRS', pos: [2, 2], ready: true,
     eq: '\\dot s = -\\beta s i + \\omega r',
     what: 'waning immunity, damping of the endemic spiral' },
-  { n: 4, id: 'stochastic-sir', pdf: '04-stochastic-sir.pdf', title: 'Stochastic SIR', pos: [3, 2], ready: false,
+  { n: 4, id: 'stochastic-sir', pdf: '04-stochastic-sir.pdf', title: 'Stochastic SIR', pos: [3, 2], ready: true,
     eq: '(S,I)\\xrightarrow{\\beta SI/N}(S{-}1,I{+}1)',
     what: 'Gillespie, extinction probability (1/R₀)^I₀, Kurtz limit' },
   { n: 5, id: 'spatial-sir', pdf: '05-spatial-sir.pdf', title: 'Spatial SIR', pos: [4, 2], ready: false,
