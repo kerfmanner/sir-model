@@ -36,7 +36,7 @@ export function paramTable(spec) {
   if (spec.nondim) {
     const nd = spec.nondim.params.filter((q) => typeof q !== 'string');
     if (nd.length) {
-      lines.push('\\midrule', `\\multicolumn{6}{@{}l}{\\emph{dimensionless mode: $${spec.nondim.time.def}$, held fixed: ${spec.nondim.held.map((k) => '$' + spec.params.find((p) => p.key === k).symbol + '$').join(', ')}}} \\\\`);
+      lines.push('\\midrule', `\\multicolumn{6}{@{}l}{\\emph{dimensionless mode: $${spec.nondim.time.def}$, held fixed: ${spec.nondim.heldTex ? '$' + spec.nondim.heldTex + '$' : spec.nondim.held.map((k) => '$' + spec.params.find((p) => p.key === k).symbol + '$').join(', ')}}} \\\\`);
       for (const q of nd) lines.push(row(q, q.def ? ` ($${q.def}$)` : ''));
     }
   }

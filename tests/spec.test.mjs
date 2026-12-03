@@ -7,12 +7,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import katex from 'katex';
 import { encodeState, decodeState } from '../js/ui/urlState.js';
 import { paramTable } from '../scripts/gen-latex-params.mjs';
-import { defaults, nondimParams } from '../js/models/common.js';
+import { defaults, numericDefaults, nondimParams } from '../js/models/common.js';
+import { MACROS } from '../js/ui/texMacros.js';
 
 const specs = readdirSync('params').filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync('params/' + f, 'utf8')));
 const MODELS = { sir: '../js/models/sir.js', 'sir-vital': '../js/models/sirVital.js', sirs: '../js/models/sirs.js', 'stochastic-sir': '../js/models/stochastic.js', 'spatial-sir': '../js/models/spatial.js', 'spatial-sirs': '../js/models/spatialSirs.js', lattice: '../js/models/lattice.js' };
 
-const render = (src) => katex.renderToString(src, { trust: true, strict: false, throwOnError: true, displayMode: true });
+const render = (src) => katex.renderToString(src, { trust: true, strict: false, throwOnError: true, displayMode: true, macros: { ...MACROS } });
 
 test('specs are well-formed', () => {
   for (const s of specs) {
@@ -24,6 +25,20 @@ test('specs are well-formed', () => {
       render(p.symbol); if (p.units !== '1') render(p.units);
     }
     for (const pr of s.presets) for (const k of Object.keys(pr.values)) assert.ok(s.params.some((p) => p.key === k), `${s.id} preset ${pr.name}: unknown ${k}`);
+  }
+});
+
+test('every formula a model emits parses (all presets, both modes)', async () => {
+  for (const s of specs) {
+    const M = await import(MODELS[s.id]);
+    if (M.kind !== 'ode') continue;
+    for (const pr of [{ values: {} }, ...s.presets]) {
+      const p = { ...defaults(s), ...pr.values }, sim = M.simulate(p, { ...numericDefaults(s), ...(pr.num || {}) });
+      for (const mode of s.nondim ? ['dim', 'nondim'] : ['dim']) {
+        const srcs = [...M.equations(mode), ...M.substituted(p, mode), ...M.derived(p, mode, sim).map((r) => r.tex), ...M.theory(p, mode, sim).map((r) => r.tex)];
+        for (const src of srcs.filter(Boolean)) assert.doesNotThrow(() => render(src), `${s.id} ${pr.name || 'defaults'} (${mode}): ${src}`);
+      }
+    }
   }
 });
 

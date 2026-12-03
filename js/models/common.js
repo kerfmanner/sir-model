@@ -49,6 +49,18 @@ export function signed(x, body = '') {
   return (x < 0 ? '-' : '+') + texNum(Math.abs(x)) + body;
 }
 
+/**
+ * Sum of terms for the substituted equations, skipping terms whose coefficient is exactly zero
+ * (e.g. μ = 0 switches demography off). parts: [sign '+'|'-', coefficient value, tex]; empty sum → "0".
+ */
+export function sumTex(parts) {
+  const kept = parts.filter(([, v]) => v !== 0);
+  if (!kept.length) return '0';
+  return kept.map(([sg, , t], k) => (k === 0 ? (sg === '-' ? '-' : '') : ` ${sg} `) + t).join('');
+}
+/** "c\,x" with the coefficient omitted when it is 1. */
+export const coef = (c, x, ctex = texNum(c)) => (c === 1 ? x : `${ctex}\\, ${x}`);
+
 /** Integrate y' = f(t, y) with the numerical settings chosen on the page. */
 export function integrate(f, y0, num, { tMax, stop }) {
   if (num.method === 'rk45') {

@@ -181,8 +181,8 @@ export function equations(mode) {
   if (mode === 'nondim') {
     const inf = term('inf', ['R0'], `${R0s}\\, s\\, i`), rec = term('rec', [], 'i');
     return [
-      `\\begin{aligned} s' &= -${inf} \\\\ i' &= ${inf} - ${rec} \\\\ r' &= ${rec} \\end{aligned}` +
-      `\\qquad \\begin{aligned} &{}' = \\tfrac{d}{d\\tau},\\; \\tau = ${G}\\, t \\\\ &${R0s} = ${B}/${G} \\\\ &s+i+r = 1 \\end{aligned}`,
+      `\\begin{aligned} s' &= -${inf} \\\\ i' &= ${inf} - ${rec} \\\\ r' &= ${rec} \\end{aligned}\\qquad s+i+r = 1`,
+      `{}' = \\tfrac{d}{d\\tau},\\quad \\tau = ${G}\\, t,\\quad ${R0s} = ${B}/${G}`,
       `s(0) = ${S0},\\quad i(0) = ${I0},\\quad r(0) = 1 - ${S0} - ${I0}`,
     ];
   }

@@ -17,12 +17,12 @@ export function mountODE(M, cfg) {
   const spec = M.spec;
   const st = {
     p: defaults(spec), num: numericDefaults(spec), mode: 'dim',
-    v: { pt: true, nc: true, ov: cfg.overlayDefault ?? true, log: false, early: false, np: 2600 },
-    aux: cfg.aux[0].key, speed: 1, playing: true, t: 0, prev: [], sim: null,
+    v: { pt: true, nc: true, ov: cfg.overlayDefault ?? true, log: cfg.defaultLog ?? false, early: false, np: 2600 },
+    aux: cfg.aux[0].key, speed: 1, playing: true, t: 0, prev: [], sim: null, bif: cfg.bifDefault || 'R0',
   };
 
   // ───────── URL hash → state ─────────
-  const schema = { mode: 'string', method: 'string', aux: 'string', speed: 'number', np: 'number', prev: 'list', pt: 'bool', nc: 'bool', ov: 'bool', log: 'bool', early: 'bool' };
+  const schema = { mode: 'string', method: 'string', aux: 'string', bif: 'string', speed: 'number', np: 'number', prev: 'list', pt: 'bool', nc: 'bool', ov: 'bool', log: 'bool', early: 'bool' };
   for (const q of spec.params) schema[q.key] = 'number';
   for (const q of spec.numerics || []) schema[q.key] = 'number';
   function readHash() {
@@ -33,6 +33,7 @@ export function mountODE(M, cfg) {
     if (h.mode === 'dim' || h.mode === 'nondim') st.mode = h.mode;
     if (h.aux && cfg.aux.some((a) => a.key === h.aux)) st.aux = h.aux;
     if (h.speed > 0) st.speed = h.speed;
+    if (h.bif) st.bif = h.bif;
     if (h.np > 0) st.v.np = Math.round(h.np);
     for (const k of ['pt', 'nc', 'ov', 'log', 'early']) if (h[k] !== undefined) st.v[k] = h[k];
     if (h.prev) st.prev = h.prev.map((x) => x.split('_').map(Number)).filter((a) => a.length === 2 && a.every(Number.isFinite)).slice(0, MAX_PREV);
@@ -42,6 +43,7 @@ export function mountODE(M, cfg) {
     const o = { mode: st.mode, ...st.p, method: st.num.method };
     for (const q of spec.numerics || []) o[q.key] = st.num[q.key];
     Object.assign(o, { pt: st.v.pt, nc: st.v.nc, ov: st.v.ov, log: st.v.log, early: st.v.early, np: st.v.np, aux: st.aux, speed: st.speed });
+    if (cfg.aux.some((a) => a.key === 'bif')) o.bif = st.bif;
     if (st.prev.length) o.prev = st.prev.map(([s, i]) => `${s}_${i}`);
     return o;
   }
@@ -96,7 +98,7 @@ export function mountODE(M, cfg) {
   const pre = el('div.presets');
   for (const ps of spec.presets) {
     pre.append(el('button.preset', {
-      onclick: () => { st.p = { ...defaults(spec), ...ps.values }; st.prev = []; st.t = 0; st.playing = true; buildSliders(); changed(); },
+      onclick: () => { st.p = { ...defaults(spec), ...ps.values }; st.num = { ...numericDefaults(spec), ...(ps.num || {}) }; st.prev = []; st.t = 0; st.playing = true; buildSliders(); buildNum(); changed(); },
     }, el('b', { text: ps.name }), el('span', { text: ps.note })));
   }
   cPre.body.append(pre);
@@ -175,9 +177,14 @@ export function mountODE(M, cfg) {
   });
   timeline.setToggle('log', st.v.log); timeline.setToggle('early', st.v.early); timeline.setSpeed(st.speed);
   const tabs = el('div.tabs'), auxCv = el('canvas');
+  const ctlHost = el('div', { style: { position: 'absolute', right: '10px', top: '6px', zIndex: 2, display: 'flex', gap: '6px' } });
   for (const a of cfg.aux) tabs.append(el('button', { 'data-k': a.key, html: a.label, onclick: () => { st.aux = a.key; auxDirty = 30; syncTabs(); saveHash(); } }));
-  const syncTabs = () => { for (const b of tabs.children) b.classList.toggle('on', b.dataset.k === st.aux); };
-  auxHost.append(el('div.bar', {}, tabs), el('div.plotbox', {}, auxCv));
+  const syncTabs = () => {
+    for (const b of tabs.children) b.classList.toggle('on', b.dataset.k === st.aux);
+    const a = cfg.aux.find((x) => x.key === st.aux);
+    ctlHost.replaceChildren(...(a.controls ? [a.controls(st, () => { auxDirty = 30; saveHash(); })] : []));
+  };
+  auxHost.append(el('div.bar', {}, tabs), el('div.plotbox', {}, auxCv, ctlHost));
   const auxPlot = new Plot(auxCv, { margin: { l: 46, r: 12, t: 8, b: 24 } });
   let auxDirty = 30;
   new ResizeObserver(() => { auxDirty = 30; }).observe(auxCv);
@@ -245,7 +252,8 @@ export function mountODE(M, cfg) {
   }
   function buildHeldText() {
     if (st.mode !== 'nondim') return;
-    held.innerHTML = `time ${tex(spec.nondim.time.def)}; held fixed: ${spec.nondim.held.map((k) => { const q = spec.params.find((x) => x.key === k); return `${tex(q.symbol)} = ${fmtNum(st.p[k], 4)}`; }).join(', ')}`;
+    const heldTex = M.heldText ? M.heldText(st.p) : spec.nondim.held.map((k) => { const q = spec.params.find((x) => x.key === k); return `${q.symbol} = ${fmtNum(st.p[k], 4)}`; }).join(',\\; ');
+    held.innerHTML = `time ${tex(spec.nondim.time.def)}; held fixed: ${tex(heldTex)}`;
   }
 
   function renderNumerics(ts) {
@@ -278,7 +286,7 @@ export function mountODE(M, cfg) {
         auxDirty--;
         const a = cfg.aux.find((x) => x.key === st.aux);
         auxPlot.set({ xLog: false, yLog: false, xFmt: null, yFmt: null });
-        a.draw(auxPlot, { p: st.p, sim: st.sim, mode: st.mode, ts: st.mode === 'nondim' ? M.timeScale(st.p) : 1, t: st.t, M, y });
+        a.draw(auxPlot, { p: st.p, sim: st.sim, mode: st.mode, ts: st.mode === 'nondim' ? M.timeScale(st.p) : 1, t: st.t, M, y, st });
       }
     }
     phase.frame();

@@ -37,7 +37,7 @@ export function card(title, extra = null, cls = '') {
 /** Equation card: governing equations, initial condition, same equations with numbers substituted. */
 export class EquationPanel {
   constructor(host) {
-    this.gov = el('div.eq'); this.ic = el('div.eq'); this.sub = el('div.eq');
+    this.gov = el('div.eq'); this.ic = el('div'); this.sub = el('div.eq');
     this.subWrap = el('div.sub', {}, el('div.tag', { text: 'with the current values' }), this.sub);
     const key = el('div.termkey', {
       html: [['inf', 'infection'], ['rec', 'recovery'], ['demo', 'birth / death'], ['wan', 'waning immunity'], ['diff', 'diffusion']]
@@ -49,7 +49,10 @@ export class EquationPanel {
   }
   update(gov, sub) {
     render(this.gov, gov[0], true);
-    render(this.ic, gov[1] || '', false);
+    const extra = gov.slice(1);
+    while (this.ic.children.length < extra.length) this.ic.append(el('div.eq'));
+    while (this.ic.children.length > extra.length) this.ic.lastChild.remove();
+    extra.forEach((src, k) => render(this.ic.children[k], src, false));
     render(this.sub, sub[0], true);
     if (!this._subIc) { this._subIc = el('div.eq'); this.subWrap.append(this._subIc); }
     render(this._subIc, sub[1] || '', false);
