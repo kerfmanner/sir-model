@@ -20,7 +20,8 @@ export class PhasePlane {
   constructor(stage, opts = {}) {
     this.o = {
       nParticles: 2600, particles: true, fade: 0.075, xName: 's', yName: 'i',
-      xMax: 1, yMax: 1, simplex: true, onPick: null, describe: null, compact: false, fieldNames: ['\\dot s', '\\dot i'], ...opts,
+      xMax: 1, yMax: 1, simplex: true, onPick: null, describe: null, compact: false, fieldNames: ['\\dot s', '\\dot i'],
+      aniso: false, headArrow: true, ...opts,
     };
     this.stage = stage;
     this.bg = el('canvas'); this.pc = el('canvas'); this.fg = el('canvas');
@@ -42,19 +43,22 @@ export class PhasePlane {
     const { w, h, dpr } = fitCanvas(this.bg); fitCanvas(this.pc); fitCanvas(this.fg);
     this.w = w; this.h = h; this.dpr = dpr;
     const ml = this.o.compact ? 34 : 50, mb = this.o.compact ? 26 : 40, mt = this.o.compact ? 12 : 24, mr = this.o.compact ? 12 : 24;
+    // isotropic: one scale L for s and i (the simplex keeps its shape); aniso: each axis fills the box
     const L = Math.max(40, Math.min((w - ml - mr) / this.o.xMax, (h - mt - mb) / this.o.yMax));
-    this.L = L;
-    this.ox = Math.max(ml, (w - L * this.o.xMax) / 2 - (this.o.compact ? 0 : 30));
-    this.oy = mt + L * this.o.yMax + Math.max(0, (h - mt - mb - L * this.o.yMax) / 2);
-    this.xVis = (w - this.ox) / L; this.yVis = this.oy / L;
+    this.Lx = this.o.aniso ? Math.max(40, (w - ml - mr) / this.o.xMax) : L;
+    this.Ly = this.o.aniso ? Math.max(40, (h - mt - mb) / this.o.yMax) : L;
+    this.L = this.Lx;
+    this.ox = this.o.aniso ? ml : Math.max(ml, (w - L * this.o.xMax) / 2 - (this.o.compact ? 0 : 30));
+    this.oy = mt + this.Ly * this.o.yMax + (this.o.aniso ? 0 : Math.max(0, (h - mt - mb - L * this.o.yMax) / 2));
+    this.xVis = (w - this.ox) / this.Lx; this.yVis = this.oy / this.Ly;
     this._initParticles();
     this._estimateSpeed();
     this.drawBG();
   }
-  X(s) { return this.ox + s * this.L; }
-  Y(i) { return this.oy - i * this.L; }
-  invX(px) { return (px - this.ox) / this.L; }
-  invY(py) { return (this.oy - py) / this.L; }
+  X(s) { return this.ox + s * this.Lx; }
+  Y(i) { return this.oy - i * this.Ly; }
+  invX(px) { return (px - this.ox) / this.Lx; }
+  invY(py) { return (this.oy - py) / this.Ly; }
   inDomain(s, i) { return s >= 0 && i >= 0 && (this.o.simplex ? s + i <= 1 + 1e-9 : s <= this.o.xMax && i <= this.o.yMax); }
 
   // ───────── inputs ─────────
@@ -68,6 +72,17 @@ export class PhasePlane {
   /** Grid index at which every sample path gets a head dot (null: none). */
   setPathHead(k) { this.pathK = k; }
   setHead(k, s, i) { this.headK = k; this.head = [s, i]; }
+  /** Extra velocity vectors drawn like the head tangent (same scale): [{s, i, v: [ṡ, i̇], color}] | null. */
+  setArrows(list) { this.arrows = list; }
+  /** Arrow for the velocity (vs, vi) at pixel (hx, hy), in the common scale of the particle flow (length ≤ 70 px). */
+  _arrow(c, hx, hy, vs, vi, color, scale = 1) {
+    const k = 26 * this.hStep * scale, vx = vs * this.Lx * k, vy = -vi * this.Ly * k, len = Math.hypot(vx, vy);
+    if (!(len > 3)) return;
+    const m = Math.min(1, 70 / len), ex = hx + vx * m, ey = hy + vy * m, ux = vx / len, uy = vy / len;
+    c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(hx, hy); c.lineTo(ex, ey); c.stroke();
+    c.beginPath(); c.moveTo(ex + ux * 2, ey + uy * 2); c.lineTo(ex - ux * 7 - uy * 4, ey - uy * 7 + ux * 4); c.lineTo(ex - ux * 7 + uy * 4, ey - uy * 7 - ux * 4); c.closePath(); c.fill();
+  }
   setParticles(on, n) {
     this.o.particles = on;
     if (n && n !== this.o.nParticles) { this.o.nParticles = n; this._initParticles(); }
@@ -82,13 +97,14 @@ export class PhasePlane {
       const s = this.o.xMax * (a + 0.5) / (n + 1), i = this.o.yMax * (b + 0.5) / (n + 1);
       if (this.o.simplex && s + i > 1) continue;
       this.field(s, i, o);
-      const v = Math.hypot(o[0], o[1]);
+      const v = Math.hypot(o[0] * this.Lx, o[1] * this.Ly);      // speed in px per unit time
       if (Number.isFinite(v)) sp.push(v);
     }
     sp.sort((x, y) => x - y);
     const v = sp.length ? sp[Math.floor(0.85 * (sp.length - 1))] : 1;
-    this.vRef = v > 0 ? v : 1;
-    this.hStep = STEP_PX / (this.vRef * this.L);
+    this.vRefPx = v > 0 ? v : 1;
+    this.vRef = this.vRefPx / this.Lx;
+    this.hStep = STEP_PX / this.vRefPx;
   }
 
   // ───────── particles ─────────
@@ -116,22 +132,21 @@ export class PhasePlane {
     this.qx[p] = this.rx[p] = this.X(s); this.qy[p] = this.ry[p] = this.Y(i);
   }
   _stepParticles() {
-    const g = this.field, o = this._o, h = this.hStep, N = this.N, L = this.L, vRef = this.vRef;
-    const maxD = 7 / L;
+    const g = this.field, o = this._o, h = this.hStep, N = this.N, Lx = this.Lx, Ly = this.Ly, vRef = this.vRefPx;
     for (let p = 0; p < N; p++) {
       if (++this.age[p] > this.life[p]) { this._spawn(p); continue; }
       let x = this.px[p], y = this.py[p];
       g(x, y, o); const ax = o[0], ay = o[1];
       g(x + 0.5 * h * ax, y + 0.5 * h * ay, o);           // RK2 (midpoint)
       let dx = h * o[0], dy = h * o[1];
-      const d = Math.hypot(dx, dy);
-      if (d > maxD) { dx *= maxD / d; dy *= maxD / d; }
+      const d = Math.hypot(dx * Lx, dy * Ly);                    // px; at most 7 px per frame
+      if (d > 7) { dx *= 7 / d; dy *= 7 / d; }
       x += dx; y += dy;
       if (!(x >= 0 && y >= 0 && x <= this.xVis && y <= this.yVis)) { this._spawn(p); continue; }
       this.px[p] = x; this.py[p] = y;
-      this.spd[p] = Math.hypot(ax, ay) / vRef;
+      this.spd[p] = Math.hypot(ax * Lx, ay * Ly) / vRef;
       this.qx[p] = this.rx[p]; this.qy[p] = this.ry[p];
-      this.rx[p] = this.ox + x * L; this.ry[p] = this.oy - y * L;
+      this.rx[p] = this.ox + x * Lx; this.ry[p] = this.oy - y * Ly;
     }
   }
   _drawParticles() {
@@ -178,24 +193,38 @@ export class PhasePlane {
     // domain
     c.beginPath();
     if (this.o.simplex) { c.moveTo(X(0), Y(0)); c.lineTo(X(1), Y(0)); c.lineTo(X(0), Y(1)); c.closePath(); }
-    else c.rect(X(0), Y(this.o.yMax), this.o.xMax * this.L, this.o.yMax * this.L);
+    else c.rect(X(0), Y(this.o.yMax), this.o.xMax * this.Lx, this.o.yMax * this.Ly);
     c.fillStyle = 'rgba(120,150,210,0.035)'; c.fill();
     c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 1; c.stroke();
     // grid + ticks
     c.font = '10.5px Inter, system-ui, sans-serif'; c.fillStyle = C.text; c.textBaseline = 'middle';
-    const step = this.L > 300 ? 0.1 : 0.2;
-    for (let v = step; v < 1 - 1e-9; v += step) {
+    if (!this.o.aniso) {
+      const step = this.L > 300 ? 0.1 : 0.2;
+      for (let v = step; v < 1 - 1e-9; v += step) {
+        c.strokeStyle = 'rgba(255,255,255,0.045)';
+        c.beginPath(); c.moveTo(X(v), Y(0)); c.lineTo(X(v), Y(this.o.simplex ? 1 - v : this.o.yMax)); c.stroke();
+        c.beginPath(); c.moveTo(X(0), Y(v)); c.lineTo(X(this.o.simplex ? 1 - v : this.o.xMax), Y(v)); c.stroke();
+      }
+      for (let v = 0; v <= 1 + 1e-9; v += 0.2) {
+        c.textAlign = 'center'; c.fillText(v.toFixed(1), X(v), Y(0) + 13);
+        c.textAlign = 'right'; c.fillText(v.toFixed(1), X(0) - 7, Y(v));
+      }
+    } else {
+      // each axis gets its own tick spacing (about five labelled ticks)
+      const nice = (x) => { const m = 10 ** Math.floor(Math.log10(x)), r = x / m; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * m; };
+      const dec = (st) => Math.max(0, -Math.floor(Math.log10(st) + 1e-9));
+      const sx = nice(this.o.xMax / 5), sy = nice(this.o.yMax / 4);
       c.strokeStyle = 'rgba(255,255,255,0.045)';
-      c.beginPath(); c.moveTo(X(v), Y(0)); c.lineTo(X(v), Y(this.o.simplex ? 1 - v : this.o.yMax)); c.stroke();
-      c.beginPath(); c.moveTo(X(0), Y(v)); c.lineTo(X(this.o.simplex ? 1 - v : this.o.xMax), Y(v)); c.stroke();
-    }
-    for (let v = 0; v <= 1 + 1e-9; v += 0.2) {
-      c.textAlign = 'center'; c.fillText(v.toFixed(1), X(v), Y(0) + 13);
-      c.textAlign = 'right'; c.fillText(v.toFixed(1), X(0) - 7, Y(v));
+      for (let v = sx; v < this.o.xMax - 1e-9; v += sx) { c.beginPath(); c.moveTo(X(v), Y(0)); c.lineTo(X(v), Y(this.o.yMax)); c.stroke(); }
+      for (let v = sy; v < this.o.yMax - 1e-9; v += sy) { c.beginPath(); c.moveTo(X(0), Y(v)); c.lineTo(X(this.o.xMax), Y(v)); c.stroke(); }
+      c.textAlign = 'center';
+      for (let v = 0; v <= this.o.xMax + 1e-9; v += sx) c.fillText(v.toFixed(dec(sx)), X(v), Y(0) + 13);
+      c.textAlign = 'right';
+      for (let v = 0; v <= this.o.yMax + 1e-9; v += sy) c.fillText(v.toFixed(dec(sy)), X(0) - 5, Y(v));
     }
     const lab = [];
     lab.push({ x: X(this.o.xMax) + 14, y: Y(0) + 13, html: tex(this.o.xName), cls: '' });
-    lab.push({ x: X(0) - 2, y: Y(this.o.yMax) - 12, html: tex(this.o.yName), cls: '' });
+    lab.push(this.o.aniso ? { x: X(0) + 12, y: Y(this.o.yMax) + 9, html: tex(this.o.yName), cls: '' } : { x: X(0) - 2, y: Y(this.o.yMax) - 12, html: tex(this.o.yName), cls: '' });
     if (this.o.simplex && !this.o.compact) {
       lab.push({ x: X(0.62) + 18, y: Y(0.38) - 14, html: '<span style="color:#5d687c">' + tex('s+i=1') + '</span>' });
     }
@@ -280,16 +309,11 @@ export class PhasePlane {
     }
     if (this.head) {
       const [s, i] = this.head, hx = X(s), hy = Y(i);
-      if (this.field) {           // tangent vector f(s, i) at the head
+      if (this.field && this.o.headArrow) {           // tangent vector f(s, i) at the head
         this.field(s, i, this._o);
-        const sc = 26 * this.hStep * this.L, vx = this._o[0] * sc, vy = -this._o[1] * sc, len = Math.hypot(vx, vy);
-        if (len > 3) {
-          const m = Math.min(1, 70 / len), ex = hx + vx * m, ey = hy + vy * m, ux = vx / len, uy = vy / len;
-          c.strokeStyle = '#fff3c4'; c.fillStyle = '#fff3c4'; c.lineWidth = 1.6;
-          c.beginPath(); c.moveTo(hx, hy); c.lineTo(ex, ey); c.stroke();
-          c.beginPath(); c.moveTo(ex + ux * 2, ey + uy * 2); c.lineTo(ex - ux * 7 - uy * 4, ey - uy * 7 + ux * 4); c.lineTo(ex - ux * 7 + uy * 4, ey - uy * 7 - ux * 4); c.closePath(); c.fill();
-        }
+        this._arrow(c, hx, hy, this._o[0], this._o[1], '#fff3c4');
       }
+      for (const a of this.arrows || []) this._arrow(c, X(a.s), Y(a.i), a.v[0], a.v[1], a.color, a.scale);
       const g = c.createRadialGradient(hx, hy, 0, hx, hy, 16);
       g.addColorStop(0, 'rgba(255,209,102,0.55)'); g.addColorStop(1, 'rgba(255,209,102,0)');
       c.fillStyle = g; c.beginPath(); c.arc(hx, hy, 16, 0, 2 * Math.PI); c.fill();
