@@ -67,7 +67,7 @@ export function tail(p) {
   const I = (p.gamma * (1 - R * sInf) - (p.beta - p.gamma) * Math.log((1 - sInf) / (1 - 1 / R))) / p.omega;
   const imax = M1.peak(R, p.s0, 0).imax, itail = imax * Math.exp(-I);
   const ratio = itail / p.icut;
-  return { T, I, imax, itail, ratio, excitable: ratio < 1, regime: ratio < 0.5 ? 'excitable' : ratio > 2 ? 'oscillatory' : 'borderline' };
+  return { T, I, imax, itail, ratio, excitable: ratio <= 2, regime: ratio > 2 ? 'oscillatory' : 'excitable' };
 }
 
 /**
@@ -325,7 +325,7 @@ export function derived(p, mode, sim, num) {
   if (Number.isFinite(tl.T)) {
     rows.push(
       { tex: 'T_{\\text{ref}} = \\tfrac{1}{\\omega}\\ln\\tfrac{1 - s_\\infty}{1 - 1/R_0}', value: tl.T * u.ts, unit: u.T, note: 'after a wave, s needs this long to exceed 1/R₀ again: no wave can pass sooner' },
-      { tex: 'i_{\\text{tail}} \\approx i_{\\max}\\, e^{-\\int_0^{T_{\\text{ref}}}(\\gamma - \\beta s)\\,dt}', value: tl.itail, note: `estimate; i_tail/i_c = ${fmt(tl.ratio)}: ${tl.regime === 'excitable' ? 'the tail dies out below the threshold before the cell recovers, so the medium is excitable (spirals can persist)' : tl.regime === 'oscillatory' ? 'the tail re-ignites the cell on its own; waves fade into the endemic focus' : 'borderline: spiral waves run into partly recovered cells with lower tails, so here the simulation decides'}` },
+      { tex: 'i_{\\text{tail}} \\approx i_{\\max}\\, e^{-\\int_0^{T_{\\text{ref}}}(\\gamma - \\beta s)\\,dt}', value: tl.itail, note: `estimate, i_tail/i_c = ${fmt(tl.ratio)}: ${tl.regime === 'oscillatory' ? '> 2, the tail re-ignites the cell on its own and waves fade into the endemic focus' : '≤ 2, the tail can end below the threshold: an excitable medium where spirals may persist (with i* < i_c they died out in every run of the regime map in the note)'}` },
     );
   }
   rows.push(
