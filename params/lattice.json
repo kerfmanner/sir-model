@@ -1,0 +1,36 @@
+{
+  "id": "lattice",
+  "number": 7,
+  "title": "Lattice model",
+  "subtitle": "probabilistic cellular automaton vs. mean field and pair approximation",
+  "pdf": "07-lattice.pdf",
+  "time": { "symbol": "t", "units": "\\mathrm{day}" },
+  "params": [
+    { "key": "p", "symbol": "p", "name": "transmission probability", "meaning": "per infected neighbour per step", "units": "1", "min": 0.001, "max": 1, "step": 0.0001, "default": 0.1, "scale": "log" },
+    { "key": "q", "symbol": "q", "name": "recovery probability", "meaning": "per infected cell per step", "units": "1", "min": 0.005, "max": 1, "step": 0.0001, "default": 0.05, "scale": "log" },
+    { "key": "w", "symbol": "w", "name": "immunity loss probability", "meaning": "per recovered cell per step", "units": "1", "min": 0, "max": 0.1, "step": 0.0001, "default": 0, "scale": "linear" },
+    { "key": "z", "symbol": "z", "name": "neighbourhood size", "meaning": "4 von Neumann, 8 Moore", "units": "1", "min": 4, "max": 8, "step": 4, "default": 4, "scale": "linear", "integer": true },
+    { "key": "dt", "symbol": "\\Delta t", "name": "step length", "meaning": "days per synchronous update", "units": "\\mathrm{day}", "min": 0.1, "max": 7, "step": 0.01, "default": 1, "scale": "log" },
+    { "key": "i0", "symbol": "i_0", "name": "initial infected fraction", "meaning": "cells infected at random", "units": "1", "min": 0.0001, "max": 0.5, "step": 0.0001, "default": 0.01, "scale": "log", "role": "ic" },
+    { "key": "r0", "symbol": "r_0", "name": "initial immune fraction", "meaning": "cells immune at random", "units": "1", "min": 0, "max": 0.9, "step": 0.001, "default": 0, "scale": "linear", "role": "ic" }
+  ],
+  "nondim": {
+    "time": { "symbol": "k", "def": "k = t/\\Delta t\\ \\text{(steps)}", "label": "k = t/Δt", "scaleKey": "dt" },
+    "held": ["q", "dt"],
+    "params": [
+      { "key": "R0", "symbol": "R_0", "name": "mean-field reproduction number", "meaning": "infections per case, no space", "def": "R_0 = zp/q", "units": "1", "min": 0.05, "max": 100, "step": 0.001, "default": 8, "scale": "log" },
+      "q", "w", "z", "i0", "r0"
+    ]
+  },
+  "numerics": [
+    { "key": "n", "symbol": "n", "name": "lattice side", "meaning": "N = n² cells, periodic", "units": "1", "min": 64, "max": 512, "step": 32, "default": 256, "scale": "linear", "integer": true },
+    { "key": "steps", "symbol": "K", "name": "steps simulated", "meaning": "run length in updates", "units": "1", "min": 50, "max": 6000, "step": 10, "default": 400, "scale": "log", "integer": true }
+  ],
+  "presets": [
+    { "name": "Epidemic on the lattice", "note": "SIR: slower and smaller than mean field", "ic": "random", "values": { "p": 0.1, "q": 0.05, "w": 0, "z": 4, "dt": 1, "i0": 0.01, "r0": 0 }, "num": { "steps": 400 } },
+    { "name": "Below the lattice threshold", "note": "T = 0.42 < ½: mean field (R₀ = 2.8) infects 93 %, the lattice about 22 %", "ic": "random", "values": { "p": 0.035, "q": 0.05, "w": 0, "z": 4, "dt": 1, "i0": 0.01, "r0": 0 }, "num": { "steps": 1000 } },
+    { "name": "Moore neighbourhood", "note": "z = 8: closer to mean field", "ic": "random", "values": { "p": 0.05, "q": 0.05, "w": 0, "z": 8, "dt": 1, "i0": 0.01, "r0": 0 }, "num": { "steps": 400 } },
+    { "name": "SIRS: endemic lattice", "note": "waning w > 0: patchy endemic state below mean field", "ic": "random", "values": { "p": 0.1, "q": 0.05, "w": 0.01, "z": 4, "dt": 1, "i0": 0.01, "r0": 0 }, "num": { "steps": 3000 } },
+    { "name": "Herd immunity on a lattice", "note": "r₀ = 0.5 immune: blocks paths, not just contacts", "ic": "random", "values": { "p": 0.2, "q": 0.05, "w": 0, "z": 4, "dt": 1, "i0": 0.01, "r0": 0.5 }, "num": { "steps": 600 } }
+  ]
+}

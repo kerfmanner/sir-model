@@ -44,6 +44,15 @@ test('every formula a model emits parses (all presets, both modes)', async () =>
           for (const src of srcs.filter(Boolean)) assert.doesNotThrow(() => render(src), `${s.id} ${pr.name || 'defaults'} (${mode}): ${src}`);
         }
         continue;
+      } else if (M.kind === 'lattice') {
+        // a short run of lattice and chain on a small torus, with the references over the same steps
+        const n = 64, K = 60, N = n * n, lat = new M.Lattice(n, p.z, 1).init(p, pr.ic || 'random'), ch = new M.Chain(N, 2).set(lat.S, lat.I, lat.R);
+        const rec = () => ({ s: new Float64Array(K + 1), i: new Float64Array(K + 1), r: new Float64Array(K + 1) }), L = rec(), Ch = rec();
+        for (let k = 0; k <= K; k++) {
+          for (const [o, x] of [[L, lat], [Ch, ch]]) { o.s[k] = x.S / N; o.i[k] = x.I / N; o.r[k] = x.R / N; }
+          if (k < K) { lat.step(p); ch.step(p); }
+        }
+        sim = { done: true, N, tail: 0.5, ref: M.references(p, M.y0Of(p, null), K), lat: L, chain: Ch };
       } else continue;
       for (const mode of s.nondim ? ['dim', 'nondim'] : ['dim']) {
         const srcs = [...M.equations(mode), ...M.substituted(p, mode), ...M.derived(p, mode, sim, num).map((r) => r.tex), ...M.theory(p, mode, sim).map((r) => r.tex)];

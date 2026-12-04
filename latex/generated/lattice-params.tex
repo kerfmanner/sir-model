@@ -1,0 +1,24 @@
+% Generated from params/lattice.json by scripts/gen-latex-params.mjs. Do not edit by hand.
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l X l l l@{}}
+\toprule
+symbol & name & meaning & units & slider range & default \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{model parameters and initial data}} \\
+$p$ & transmission probability & per infected neighbour per step & -- & $[0.001,\ 1]$ log & $0.1$ \\
+$q$ & recovery probability & per infected cell per step & -- & $[0.005,\ 1]$ log & $0.05$ \\
+$w$ & immunity loss probability & per recovered cell per step & -- & $[0,\ 0.1]$ & $0$ \\
+$z$ & neighbourhood size & 4 von Neumann, 8 Moore & -- & $[4,\ 8]$ & $4$ \\
+$\Delta t$ & step length & days per synchronous update & $\mathrm{day}$ & $[0.1,\ 7]$ log & $1$ \\
+$i_0$ & initial infected fraction & cells infected at random & -- & $[10^{-4},\ 0.5]$ log & $0.01$ \\
+$r_0$ & initial immune fraction & cells immune at random & -- & $[0,\ 0.9]$ & $0$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{dimensionless mode: $k = t/\Delta t\ \text{(steps)}$, held fixed: $q$, $\Delta t$}} \\
+$R_0$ & mean-field reproduction number ($R_0 = zp/q$) & infections per case, no space & -- & $[0.05,\ 100]$ log & $8$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{numerical settings}} \\
+$n$ & lattice side & N = n² cells, periodic & -- & $[64,\ 512]$ & $256$ \\
+$K$ & steps simulated & run length in updates & -- & $[50,\ 6000]$ log & $400$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
