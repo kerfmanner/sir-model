@@ -182,6 +182,7 @@ table.tv td:first-child .note { display: block; font-size: 10.5px; line-height: 
 table.tv td.e.good { color: var(--ok); }
 table.tv td.e.mid { color: var(--warn); }
 table.tv td.e.bad { color: var(--bad); }
+table.tv td.e.cmp { color: var(--muted); font-style: italic; }
 .method p { margin: 4px 0; }
 .method .katex-display { margin: 4px 0; overflow-x: auto; overflow-y: hidden; }
 
