@@ -1,0 +1,26 @@
+% Generated from params/spatial-sir.json by scripts/gen-latex-params.mjs. Do not edit by hand.
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l X l l l@{}}
+\toprule
+symbol & name & meaning & units & slider range & default \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{model parameters and initial data}} \\
+$\beta$ & transmission rate & local infections per infective per day & $\mathrm{day}^{-1}$ & $[0.02,\ 5]$ log & $0.5$ \\
+$\gamma$ & recovery rate & inverse mean infectious period & $\mathrm{day}^{-1}$ & $[0.01,\ 1]$ log & $0.1$ \\
+$D_i$ & diffusivity of infectives & random movement of infectives & $\mathrm{km}^2/\mathrm{day}$ & $[0.01,\ 20]$ log & $1$ \\
+$D_s$ & diffusivity of S and R & random movement of non-infectives & $\mathrm{km}^2/\mathrm{day}$ & $[0,\ 5]$ & $0$ \\
+$L$ & domain size & side of the square domain & $\mathrm{km}$ & $[10,\ 1000]$ log & $100$ \\
+$s_0$ & background susceptibles & susceptible fraction away from seeds & -- & $[0.05,\ 1]$ & $1$ \\
+$i_0$ & seed prevalence & infected fraction in seeded cells & -- & $[10^{-4},\ 1]$ log & $0.05$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{dimensionless mode: $\tau = \gamma t,\ \xi = x/\ell_D,\ \ell_D = \sqrt{D_i/\gamma}$, held fixed: $\gamma$, $D_i$}} \\
+$R_0$ & basic reproduction number ($R_0 = \beta/\gamma$) & secondary cases per primary case & -- & $[0.4,\ 50]$ log & $5$ \\
+$\delta$ & diffusivity ratio ($\delta = D_s/D_i$) & relative mobility of non-infectives & -- & $[0,\ 5]$ & $0$ \\
+$\ell$ & domain size ($\ell = L/\ell_D$) & side in diffusion lengths & -- & $[5,\ 3000]$ log & $31.6$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{numerical settings}} \\
+$n$ & grid cells per side & $\Delta$x = L/n & -- & $[64,\ 512]$ & $256$ \\
+$\nu$ & diffusion number & stable iff $\nu$ $\le$ 1/4 & -- & $[0.02,\ 0.3]$ & $0.2$ \\
+\bottomrule
+\end{tabularx}
+\end{center}

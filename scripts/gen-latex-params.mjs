@@ -18,9 +18,9 @@ export function texNumber(x) {
 }
 
 // plain text → LaTeX text: escape specials; Greek letters, subscripts and arrows go to math mode
-const GREEK = { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'varepsilon', λ: 'lambda', μ: 'mu', ω: 'omega', σ: 'sigma', τ: 'tau', Δ: 'Delta' };
+const GREEK = { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'varepsilon', λ: 'lambda', μ: 'mu', ν: 'nu', ω: 'omega', σ: 'sigma', τ: 'tau', Δ: 'Delta', '≤': 'le', '≥': 'ge', '×': 'times' };
 const esc = (s) => s.replace(/[&%#_]/g, (c) => '\\' + c).replace(/₀/g, '$_0$').replace(/→/g, '$\\to$')
-  .replace(/[αβγδελμωστΔ]/g, (c) => `$\\${GREEK[c]}$`);
+  .replace(/[αβγδελμνωστΔ≤≥×]/g, (c) => `$\\${GREEK[c]}$`);
 const units = (u) => (!u || u === '1' ? '--' : `$${u}$`);
 const range = (p) => `$[${texNumber(p.min)},\\ ${texNumber(p.max)}]$${p.scale === 'log' ? ' log' : ''}`;
 const row = (p, extra = '') => `$${p.symbol}$ & ${esc(p.name)}${extra} & ${esc(p.meaning)} & ${units(p.units)} & ${range(p)} & $${texNumber(p.default)}$ \\\\`;

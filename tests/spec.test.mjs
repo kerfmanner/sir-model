@@ -36,7 +36,15 @@ test('every formula a model emits parses (all presets, both modes)', async () =>
       let sim;
       if (M.kind === 'ode') sim = M.simulate(p, num);
       else if (M.kind === 'stochastic') { const e = new M.Ensemble(p, { ...num, runs: 40 }, { seed: 1 }); e.step(); sim = e.summary(); }
-      else continue;
+      else if (M.kind === 'spatial') {
+        // a synthetic measurement covers every row (planar and radial trackers), plus "no measurement yet"
+        const sims = [null, ...['stripe', 'disc'].map((ic) => ({ tracker: M.tracker(p, num, ic), fit: { c: 1, ta: 10, tb: 20, m: 30, invRho: 0.05 }, sBehind: 0.1, imax: 0.3, mass: 1, mass0: 1 }))];
+        for (const mode of s.nondim ? ['dim', 'nondim'] : ['dim']) for (const sm of sims) {
+          const srcs = [...M.equations(mode), ...M.substituted(p, mode), ...M.derived(p, mode, sm, num).map((r) => r.tex), ...M.theory(p, mode, sm && sm.tracker ? sm : null).map((r) => r.tex)];
+          for (const src of srcs.filter(Boolean)) assert.doesNotThrow(() => render(src), `${s.id} ${pr.name || 'defaults'} (${mode}): ${src}`);
+        }
+        continue;
+      } else continue;
       for (const mode of s.nondim ? ['dim', 'nondim'] : ['dim']) {
         const srcs = [...M.equations(mode), ...M.substituted(p, mode), ...M.derived(p, mode, sim, num).map((r) => r.tex), ...M.theory(p, mode, sim).map((r) => r.tex)];
         for (const src of srcs.filter(Boolean)) assert.doesNotThrow(() => render(src), `${s.id} ${pr.name || 'defaults'} (${mode}): ${src}`);
