@@ -389,7 +389,7 @@ function drawKurtz(P) {
 // ───────── animation ─────────
 let last = performance.now();
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
   if (st.ode) {
     const T = tView();
     if (st.playing) { st.t += dt * st.speed * T / 14; if (st.t >= T) { st.t = T; st.playing = false; } }

@@ -37,7 +37,7 @@ async function spirals(cv, still) {
   const warmSteps = Math.ceil(WARM / g.dt), chunk = 300;
   let last = performance.now(), carry = 0;
   const frame = (now) => {
-    const wall = Math.min(0.05, (now - last) / 1000); last = now;
+    const wall = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     if (st.warm < warmSteps) {                         // spin up in chunks, hidden
       const n = Math.min(chunk, warmSteps - st.warm);
       eng.step(kin, g.dt, n); st.warm += n; st.t += n * g.dt;

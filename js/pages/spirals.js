@@ -707,7 +707,7 @@ function changed() {
 }
 let last = performance.now(), fpsN = 0, fpsT = last, stepsN = 0;
 function loop(now) {
-  const wall = Math.min(0.05, (now - last) / 1000); last = now;
+  const wall = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
   if (st.playing && sim.replay == null) {
     if (sim.t >= sim.Tend) st.playing = false;
     else {
