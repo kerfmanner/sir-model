@@ -98,7 +98,7 @@ export function jacHTML(r) {
     `<div class="wide">${tex(eigTex(an))} ${clsPill(an.cls)}</div>` + (r.note ? `<div class="n">${r.note}</div>` : '');
 }
 
-/** Theory-vs-simulation table. rows: {tex, pred, meas, err, abs?, note?, grade?}; grade overrides the colour (statistical rows). */
+/** Theory-vs-simulation table. rows: {tex, pred, meas, err, abs?, note?, grade?, errText?}; grade overrides the colour (statistical rows), errText replaces the error column (bounds). */
 export function renderTheory(host, rows) {
   const cls = (r) => {
     if (r.grade) return r.grade;
@@ -108,7 +108,7 @@ export function renderTheory(host, rows) {
   };
   const body = rows.map((r) => `<tr><td>${tex(r.tex)}${r.note ? ` <span class="note">${r.note}</span>` : ''}</td>` +
     `<td>${fmtNum(r.pred, 5)}</td><td>${fmtNum(r.meas, 5)}</td>` +
-    `<td class="e ${cls(r)}">${r.abs ? fmtNum(r.err, 2) : Number.isFinite(r.err) ? (r.err * 100 < 0.001 ? '<0.001' : fmtNum(r.err * 100, 2)) + ' %' : '—'}</td></tr>`).join('');
+    `<td class="e ${cls(r)}">${r.errText ? r.errText : r.abs ? fmtNum(r.err, 2) : Number.isFinite(r.err) ? (r.err * 100 < 0.001 ? '<0.001' : fmtNum(r.err * 100, 2)) + ' %' : '—'}</td></tr>`).join('');
   const html = `<table class="tv"><thead><tr><th>quantity</th><th>formula</th><th>simulation</th><th>error</th></tr></thead><tbody>${body}</tbody></table>`;
   if (host._html !== html) { host._html = html; host.innerHTML = html; }
 }

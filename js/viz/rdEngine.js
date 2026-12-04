@@ -4,7 +4,8 @@
 //   CpuRD — the reference stepper of js/core/rd.js (the one the Node tests check), drawn through a 2-D canvas.
 // The step shader is the same update as RD2.step: 5-point Laplacian, Neumann boundaries via clamped neighbour
 // indices (ghost cell = boundary cell), kinetics
-//   s' = μ(1−s) − βsi + ωr + D_s∇²s,  i' = βsi − (γ+μ)i + D_i∇²i,  r' = γi − (ω+μ)r + D_s∇²r.
+//   s' = μ(1−s) − βsi·1 + ωr + D_s∇²s,  i' = βsi·1 − (γ+μ)i + D_i∇²i,  r' = γi − (ω+μ)r + D_s∇²r,
+// 1 = 1{i > i_c} (transmission threshold, M6; i_c = 0 is plain mass action).
 // Grid row y = 0 is the bottom of the picture (mathematical orientation) in both engines.
 import { RD2 } from '../core/rd.js';
 import { SPATIAL } from './colors.js';
@@ -19,13 +20,13 @@ out vec4 o;
 `;
 
 const STEP = HEAD + `
-uniform float u_beta, u_gamma, u_omega, u_mu, u_cs, u_ci, u_dt;
+uniform float u_beta, u_gamma, u_omega, u_mu, u_cs, u_ci, u_dt, u_icut;
 void main() {
   ivec2 c = ivec2(gl_FragCoord.xy), m = u_n - 1;
   vec4 C = texelFetch(u_s, c, 0);
   vec4 lap = texelFetch(u_s, ivec2(max(c.x - 1, 0), c.y), 0) + texelFetch(u_s, ivec2(min(c.x + 1, m.x), c.y), 0)
            + texelFetch(u_s, ivec2(c.x, max(c.y - 1, 0)), 0) + texelFetch(u_s, ivec2(c.x, min(c.y + 1, m.y)), 0) - 4.0 * C;
-  float s = C.x, i = C.y, r = C.z, inf = u_beta * s * i;
+  float s = C.x, i = C.y, r = C.z, inf = (u_icut <= 0.0 || i > u_icut) ? u_beta * s * i : 0.0;
   o = vec4(s + u_dt * (u_mu * (1.0 - s) - inf + u_omega * r + u_cs * lap.x),
            i + u_dt * (inf - (u_gamma + u_mu) * i + u_ci * lap.y),
            r + u_dt * (u_gamma * i - (u_omega + u_mu) * r + u_cs * lap.z), 1.0);
@@ -194,7 +195,7 @@ class GpuRD {
     const gl = this.gl, P = this.prog.step, h2 = 1 / (this.dx * this.dx);
     gl.useProgram(P.p);
     gl.uniform1f(P.u.u_beta, k.beta); gl.uniform1f(P.u.u_gamma, k.gamma); gl.uniform1f(P.u.u_omega, k.omega || 0); gl.uniform1f(P.u.u_mu, k.mu || 0);
-    gl.uniform1f(P.u.u_cs, k.Ds * h2); gl.uniform1f(P.u.u_ci, k.Di * h2); gl.uniform1f(P.u.u_dt, dt);
+    gl.uniform1f(P.u.u_cs, k.Ds * h2); gl.uniform1f(P.u.u_ci, k.Di * h2); gl.uniform1f(P.u.u_dt, dt); gl.uniform1f(P.u.u_icut, k.icut || 0);
     for (let j = 0; j < steps; j++) {
       const dst = this.buf[1 - this.cur];
       this._pass(P, dst, this.n, this.n);
@@ -251,6 +252,8 @@ class GpuRD {
   drop(h) { if (!h || h.ready) return; const gl = this.gl; gl.deleteSync(h.sync); gl.deleteBuffer(h.buf); h.ready = true; }
   readRowAsync(y) { return this._async(this.buf[this.cur].fb, 0, y, this.n, 1, this.gl.FLOAT); }
   readAllAsync() { return this._async(this.buf[this.cur].fb, 0, 0, this.n, this.n, this.gl.FLOAT); }
+  /** Cells x…x+w−1, y…y+h−1 (clipped to the grid by the caller), RGBA rows from y upward. */
+  readRectAsync(x, y, w, h) { return this._async(this.buf[this.cur].fb, x, y, w, h, this.gl.FLOAT); }
   sumsAsync() {
     const gl = this.gl, m = this.sumBuf.w;
     this._pass(this.prog.sum, this.sumBuf, m, m);
@@ -356,6 +359,11 @@ class CpuRD {
   drop() {}
   readRowAsync(y) { return { ready: true, out: this.readRow(y) }; }
   readAllAsync() { return { ready: true, out: this.readAll() }; }
+  readRectAsync(x, y, w, h) {
+    const g = this.rd, n = this.n, out = new Float32Array(4 * w * h);
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const c = (y + j) * n + x + k, o = 4 * (j * w + k); out[o] = g.s[c]; out[o + 1] = g.i[c]; out[o + 2] = g.r[c]; out[o + 3] = 1; }
+    return { ready: true, out };
+  }
   sumsAsync() { return { ready: true, out: this.sums() }; }
   thumbAsync(m, mode, gain) { return { ready: true, out: this.thumb(m, mode, gain) }; }
   finish() {}

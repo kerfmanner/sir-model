@@ -1,0 +1,43 @@
+{
+  "id": "spatial-sirs",
+  "number": 6,
+  "title": "Spatial SIRS",
+  "subtitle": "waning immunity + movement: an excitable medium with spiral waves",
+  "pdf": "06-spatial-sirs.pdf",
+  "time": { "symbol": "t", "units": "\\mathrm{day}" },
+  "space": { "symbol": "x", "units": "\\mathrm{km}" },
+  "params": [
+    { "key": "beta", "symbol": "\\beta", "name": "transmission rate", "meaning": "local infections per infective per day", "units": "\\mathrm{day}^{-1}", "min": 0.02, "max": 3, "step": 0.001, "default": 0.2, "scale": "log" },
+    { "key": "gamma", "symbol": "\\gamma", "name": "recovery rate", "meaning": "inverse mean infectious period", "units": "\\mathrm{day}^{-1}", "min": 0.01, "max": 1, "step": 0.001, "default": 0.1, "scale": "log" },
+    { "key": "omega", "symbol": "\\omega", "name": "immunity loss rate", "meaning": "inverse mean immunity duration", "units": "\\mathrm{day}^{-1}", "min": 0.0002, "max": 0.2, "step": 0.00001, "default": 0.005, "scale": "log" },
+    { "key": "Di", "symbol": "D_i", "name": "diffusivity of infectives", "meaning": "random movement of infectives", "units": "\\mathrm{km}^2/\\mathrm{day}", "min": 0.01, "max": 20, "step": 0.001, "default": 1, "scale": "log" },
+    { "key": "Ds", "symbol": "D_s", "name": "diffusivity of S and R", "meaning": "random movement of non-infectives", "units": "\\mathrm{km}^2/\\mathrm{day}", "min": 0, "max": 2, "step": 0.01, "default": 0, "scale": "linear" },
+    { "key": "icut", "symbol": "i_c", "name": "transmission threshold", "meaning": "no transmission below this prevalence", "units": "1", "min": 1e-8, "max": 0.05, "step": 1e-8, "default": 0.01, "scale": "log" },
+    { "key": "L", "symbol": "L", "name": "domain size", "meaning": "side of the square domain", "units": "\\mathrm{km}", "min": 20, "max": 2000, "step": 1, "default": 500, "scale": "log" },
+    { "key": "s0", "symbol": "s_0", "name": "background susceptibles", "meaning": "susceptible fraction of fresh cells", "units": "1", "min": 0.05, "max": 1, "step": 0.01, "default": 1, "scale": "linear", "role": "ic" },
+    { "key": "i0", "symbol": "i_0", "name": "seed prevalence", "meaning": "infected fraction in seeded cells", "units": "1", "min": 0.001, "max": 1, "step": 0.001, "default": 0.2, "scale": "log", "role": "ic" }
+  ],
+  "nondim": {
+    "time": { "symbol": "\\tau", "def": "\\tau = \\gamma t,\\ \\xi = x/\\ell_D,\\ \\ell_D = \\sqrt{D_i/\\gamma}", "label": "τ = γt", "scaleKey": "gamma" },
+    "held": ["gamma", "Di"],
+    "params": [
+      { "key": "R0", "symbol": "R_0", "name": "basic reproduction number", "meaning": "secondary cases per primary case", "def": "R_0 = \\beta/\\gamma", "units": "1", "min": 0.4, "max": 30, "step": 0.001, "default": 2, "scale": "log" },
+      { "key": "w", "symbol": "\\hat\\omega", "name": "relative waning rate", "meaning": "infectious period over immunity duration", "def": "\\hat\\omega = \\omega/\\gamma", "units": "1", "min": 0.002, "max": 2, "step": 0.0001, "default": 0.05, "scale": "log" },
+      { "key": "delta", "symbol": "\\delta", "name": "diffusivity ratio", "meaning": "relative mobility of non-infectives", "def": "\\delta = D_s/D_i", "units": "1", "min": 0, "max": 2, "step": 0.01, "default": 0, "scale": "linear" },
+      "icut",
+      { "key": "ell", "symbol": "\\ell", "name": "domain size", "meaning": "side in diffusion lengths", "def": "\\ell = L/\\ell_D", "units": "1", "min": 6, "max": 6000, "step": 0.1, "default": 158.1, "scale": "log" },
+      "s0", "i0"
+    ]
+  },
+  "numerics": [
+    { "key": "n", "symbol": "n", "name": "grid cells per side", "meaning": "Δx = L/n", "units": "1", "min": 64, "max": 512, "step": 32, "default": 256, "scale": "linear", "integer": true },
+    { "key": "nu", "symbol": "\\nu", "name": "diffusion number", "meaning": "stable iff ν ≤ 1/4", "units": "1", "min": 0.02, "max": 0.3, "step": 0.005, "default": 0.2, "scale": "linear" }
+  ],
+  "presets": [
+    { "name": "Spiral wave", "note": "broken wavefront curls up; rotates for good", "ic": "spiral", "values": { "beta": 0.2, "gamma": 0.1, "omega": 0.005, "Di": 1, "Ds": 0, "icut": 0.01, "L": 500, "s0": 1, "i0": 0.2 } },
+    { "name": "Many spirals", "note": "random phase field (seeded): spiral pairs", "ic": "random", "values": { "beta": 0.2, "gamma": 0.1, "omega": 0.005, "Di": 1, "Ds": 0, "icut": 0.01, "L": 500, "s0": 1, "i0": 0.2 } },
+    { "name": "No threshold (pure SIRS)", "note": "i_c → 0: waves fade into the M3 endemic focus", "ic": "spiral", "values": { "beta": 0.2, "gamma": 0.1, "omega": 0.005, "Di": 1, "Ds": 0, "icut": 1e-8, "L": 500, "s0": 1, "i0": 0.2 } },
+    { "name": "Mobile susceptibles", "note": "D_s = D_i: refractory zones blur, spirals die", "ic": "spiral", "values": { "beta": 0.2, "gamma": 0.1, "omega": 0.005, "Di": 1, "Ds": 1, "icut": 0.01, "L": 500, "s0": 1, "i0": 0.2 } },
+    { "name": "Planar wave", "note": "front speed with the threshold vs c*", "ic": "stripe", "values": { "beta": 0.2, "gamma": 0.1, "omega": 0.005, "Di": 1, "Ds": 0, "icut": 0.01, "L": 250, "s0": 1, "i0": 0.2 } }
+  ]
+}

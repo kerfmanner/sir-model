@@ -2,8 +2,9 @@
 // explicit (forward) Euler in time, 5-point Laplacian, homogeneous Neumann boundaries (ghost cell = boundary
 // cell, i.e. zero flux). Kinetics: the SIRS family with demography,
 //   s_t = μ(1 − s) − βsi + ωr + D_s ∇²s,   i_t = βsi − (γ+μ)i + D_i ∇²i,   r_t = γi − (ω+μ)r + D_s ∇²r,
-// so M5 (spatial SIR) is ω = μ = 0 and M6 (spatial SIRS) is ω > 0. The GPU kernel (js/viz/gpuRD.js) implements
-// exactly the same update; the browser checks compare the two.
+// so M5 (spatial SIR) is ω = μ = 0 and M6 (spatial SIRS) is ω > 0. Optional transmission threshold i_c (p.icut):
+// no new infections where i ≤ i_c (M6). The GPU kernel (js/viz/rdEngine.js) implements exactly the same update;
+// the browser checks compare the two.
 
 export class RD2 {
   constructor(nx, ny, dx) {
@@ -14,10 +15,10 @@ export class RD2 {
     this.t = 0; this.steps = 0;
   }
   fill(s, i, r) { this.s.fill(s); this.i.fill(i); this.r.fill(r); this.t = 0; this.steps = 0; }
-  /** k forward-Euler steps of size dt. p = {beta, gamma, omega, mu, Ds, Di}. Float32 storage like the GPU. */
+  /** k forward-Euler steps of size dt. p = {beta, gamma, omega, mu, Ds, Di, icut}. Float32 storage like the GPU. */
   step(p, dt, k = 1) {
     const { nx, ny } = this, h2 = 1 / (this.dx * this.dx);
-    const b = p.beta, g = p.gamma, w = p.omega || 0, m = p.mu || 0, cs = p.Ds * h2, ci = p.Di * h2;
+    const b = p.beta, g = p.gamma, w = p.omega || 0, m = p.mu || 0, cs = p.Ds * h2, ci = p.Di * h2, cut = Math.fround(p.icut || 0);   // compared in float32, as in the shader
     for (let it = 0; it < k; it++) {
       const S = this.s, I = this.i, R = this.r, S2 = this._s, I2 = this._i, R2 = this._r;
       for (let y = 0; y < ny; y++) {
@@ -28,7 +29,7 @@ export class RD2 {
           const lapS = S[xm] + S[xp] + S[u] + S[d] - 4 * s;
           const lapI = I[xm] + I[xp] + I[u] + I[d] - 4 * i;
           const lapR = R[xm] + R[xp] + R[u] + R[d] - 4 * r;
-          const inf = b * s * i;
+          const inf = cut <= 0 || i > cut ? b * s * i : 0;
           S2[c] = s + dt * (m * (1 - s) - inf + w * r + cs * lapS);
           I2[c] = i + dt * (inf - (g + m) * i + ci * lapI);
           R2[c] = r + dt * (g * i - (w + m) * r + cs * lapR);
