@@ -16,7 +16,7 @@ simulation it predicts, with the relative error.
 | M4 | Stochastic SIR | [`models/stochastic-sir.html`](models/stochastic-sir.html) | [`latex/04-stochastic-sir.tex`](latex/04-stochastic-sir.tex) | Gillespie / τ-leap / CLE, extinction probability (1/R₀)^I₀, Kurtz N^{-1/2} scaling |
 | M5 | Spatial SIR (PDE) | [`models/spatial-sir.html`](models/spatial-sir.html) | [`latex/05-spatial-sir.tex`](latex/05-spatial-sir.tex) | reaction–diffusion on the GPU, minimal front speed c* = 2√(D_i(βs₀ − γ)) vs. measured (Bramson correction), final size behind the front, ν ≤ 1/4 |
 | M6 | Spatial SIRS (PDE) | [`models/spatial-sirs.html`](models/spatial-sirs.html) | [`latex/06-spatial-sirs.tex`](latex/06-spatial-sirs.tex) | transmission threshold i_c → excitable medium, persistent spiral waves; M3 phase portrait of a clicked cell with kinetic vs. diffusive velocity; threshold wave speed by shooting vs. measured; no Turing instability (Routh–Hurwitz); regime map |
-| M7 | Lattice model (optional) | `models/lattice.html` | `latex/07-lattice.tex` | probabilistic cellular automaton vs. mean field |
+| M7 | Lattice model (optional) | [`models/lattice.html`](models/lattice.html) | [`latex/07-lattice.tex`](latex/07-lattice.tex) | probabilistic cellular automaton vs. a well-mixed chain, the mean-field map, its ODE limit (β = zp/Δt, γ = −ln(1−q)/Δt) and the pair approximation; the S–I correlation C_SI < 1 explains the gap; attack-rate scan: mean-field vs. pair vs. bond-percolation threshold; immunity as site dilution |
 
 ## Run locally
 
@@ -64,8 +64,8 @@ js/viz/                    phase plane + windy particles, plots, eigenvalue plan
                            rdEngine.js (WebGL2 ping-pong RGBA32F fields, async readbacks; CPU fallback)
 js/ui/                     sliders, equation panel (term ↔ slider linking), layout, URL-hash state
 js/pages/                  page composition (odePage.js is shared by M1–M3; stochastic.js is M4; spatial.js is M5;
-                           spirals.js is M6)
-js/workers/                Web Workers (stochastic ensembles run off the main thread, same code as the tests)
+                           spirals.js is M6; lattice.js is M7)
+js/workers/                Web Workers, same code as the tests (stochWorker.js: M4 ensembles; latticeWorker.js: M7 attack-rate scan)
 latex/                     preamble.tex, NN-<id>.tex, generated/ (tables), checks/ (SymPy)
 tests/                     node --test suites
 scripts/                   gen-latex-params.mjs, check-latex-logs.mjs, build-site.sh
