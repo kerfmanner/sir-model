@@ -63,6 +63,8 @@ export class PhasePlane {
   setTrajectory(cur, prev = []) { this.cur = cur; this.prev = prev; }
   /** Extra sample paths drawn under the orbit (e.g. stochastic runs): [{xs, ys, color, alpha, width}]. */
   setPaths(paths) { this.paths = paths; }
+  /** Point cloud drawn under everything dynamic (e.g. the cells of a spatial model): {xs, ys, color, alpha, r} | null. */
+  setPoints(pts) { this.points = pts; }
   /** Grid index at which every sample path gets a head dot (null: none). */
   setPathHead(k) { this.pathK = k; }
   setHead(k, s, i) { this.headK = k; this.head = [s, i]; }
@@ -245,9 +247,17 @@ export class PhasePlane {
     c.clearRect(0, 0, this.w, this.h);
     const X = (s) => this.X(s), Y = (i) => this.Y(i);
     c.lineJoin = 'round'; c.lineCap = 'round';
+    const P = this.points;
+    if (P && P.xs.length) {
+      c.fillStyle = rgba(P.color, P.alpha ?? 0.5);
+      const r = P.r || 1.6, h = r / 2;
+      for (let k = 0; k < P.xs.length; k++) c.fillRect(X(P.xs[k]) - h, Y(P.ys[k]) - h, r, r);
+    }
     for (const p of this.paths || []) {
       c.strokeStyle = rgba(p.color, p.alpha ?? 0.3); c.lineWidth = p.width || 1;
+      if (p.dash) c.setLineDash(p.dash);
       drawArr(c, p.xs, p.ys, 0, p.xs.length, X, Y);
+      if (p.dash) c.setLineDash([]);
     }
     if (this.paths && this.pathK != null) {
       for (const p of this.paths) { const k = Math.min(p.xs.length - 1, this.pathK); markerAt(c, X(p.xs[k]), Y(p.ys[k]), { style: 'filled', color: rgba(p.color, 0.9), r: 2.3 }); }
