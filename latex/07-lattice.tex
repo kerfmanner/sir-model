@@ -1,0 +1,182 @@
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+\newcommand{\Lat}{\Lambda}
+\newcommand{\Nb}{\mathcal N}
+\newcommand{\CSI}{C_{SI}}
+\newcommand{\pr}[1]{[#1]}
+\begin{document}
+\notetitle{M7}{Lattice model}{a probabilistic cellular automaton against mean field and the pair approximation}{lattice}
+
+\section{Setting}
+\begin{itemize}
+  \item Torus $\Lat=(\mathbb Z/n\mathbb Z)^2$, $N=n^2$ cells; neighbourhood $\Nb(x)$, $|\Nb(x)|=z$: von Neumann ($z=4$) or Moore ($z=8$). State $\sigma_x\in\{S,I,R\}$; time $t=k\Delta t$.
+  \item $k_x(\sigma)=\#\{y\in\Nb(x):\sigma_y=I\}$; densities $s=[S]/N$, $i$, $r$; ordered pair counts $[AB]=\#\{(x,y):y\in\Nb(x),\sigma_x=A,\sigma_y=B\}$, $\sum_B[AB]=z[A]$; correlation $C_{AB}=N[AB]/(z[A][B])$ ($\equiv1$ without space).
+\end{itemize}
+\input{generated/lattice-params.tex}
+
+\section{Model}
+Synchronous update: every cell reads $\sigma^{(k)}$; given $\sigma^{(k)}$ the cells are independent:
+\begin{equation}\label{eq:m7}
+\Prob\bigl(\sigma'_x=I\mid\sigma_x=S\bigr)=1-(1-p)^{k_x},\qquad \Prob\bigl(\sigma'_x=R\mid\sigma_x=I\bigr)=q,\qquad \Prob\bigl(\sigma'_x=S\mid\sigma_x=R\bigr)=w .
+\end{equation}
+Initial data: \emph{random} (i.i.d.: $I$ w.p.\ $i_0$, $R$ w.p.\ $r_0$) or \emph{one seed} ($R$ w.p.\ $r_0$, one $I$ at the centre). References with the same $(p,q,w,z)$:
+\begin{align*}
+\text{chain:}\quad & S'=S-X+W,\ \ I'=I+X-Y,\ \ X\sim\mathrm{Bin}(S,\pi(I/N)),\ Y\sim\mathrm{Bin}(I,q),\ W\sim\mathrm{Bin}(R,w)\\
+\text{map }F:\quad & s'=se+wr,\ \ i'=s(1-e)+(1-q)i,\ \ r'=qi+(1-w)r,\ \ e=(1-pi)^z=1-\pi(i)
+\end{align*}
+Chain: each $S$ meets $z$ cells drawn anew every step (well mixed, finite $N$); $F$: its $N\to\infty$ limit (§8); plus the ODE limit (§4) and the pair approximation (§8).
+
+\section{Invariants and reductions}
+\begin{itemize}
+  \item $S+I+R=N$; $F$ keeps $s+i+r$ and maps the simplex $\Simplex$ into itself ($pi\le1\Rightarrow e\in[0,1]$, all terms $\ge0$).
+  \item $w=0$: $S\downarrow$, $R\uparrow$; $\{I=0\}$ absorbing, reached a.s.; attack rate $A=(R_{\rm end}-R_0)/N$.
+\end{itemize}
+The closure problem (exact conditional mean of the lattice):
+\begin{align*}
+\E\bigl[S_{k+1}-S_k\mid\sigma\bigr]&=-\textstyle\sum_{x:\sigma_x=S}\bigl(1-(1-p)^{k_x}\bigr)+wR &&\lab{(independent cells)}\\
+&=-p\,[SI]+wR+O\bigl(p^2[SI]\bigr) &&\lab{($1-(1-p)^k=kp+O(k^2p^2)$, $\textstyle\sum_{x:S}k_x=[SI]$)}\\
+&=-zp\,N\,s\,i\,\CSI+wR+O(\cdot) &&\lab{(definition of $\CSI$)}
+\end{align*}
+Mean field $\iff k_x\sim\mathrm{Bin}(z,i)$ independent of $\sigma_x$ $\Rightarrow\E(1-p)^{k_x}=(1-pi)^z$ $\Rightarrow F$; in particular $\CSI\equiv1$. On the lattice $\CSI<1$ (0.40 at the epidemic peak, defaults): infectives have used up their own neighbourhoods. Reduction: $r=1-s-i$ $\Rightarrow$ a planar map on $\{s,i\ge0,\ s+i\le1\}$ (phase plane of the page).
+
+\section{Nondimensionalization}
+$F$ depends on $(p,q,w,z)$ only; time in steps $k=t/\Delta t$, $\Delta t$ converts to days. Groups $\Rnot=zp/q$, $q$, $w$, $z$ ($p=\Rnot q/z$). Small-step limit $p,q,w\to0$ with $zp/q$, $w/q$ fixed:
+\begin{align*}
+s_{k+1}-s_k&=-zp\,s_ki_k+wr_k+O(p^2) &&\lab{($(1-pi)^z=1-zpi+O(p^2)$)}\\
+\tfrac{\dd s}{\dd\tau}=-\Rnot si+\hat wr,\quad \tfrac{\dd i}{\dd\tau}&=(\Rnot s-1)\,i,\qquad \tau=qk,\ \hat w=w/q &&\lab{(M3 with $\mu=0$)}\\
+\beta=zp/\Delta t,\quad \gamma&=-\ln(1-q)/\Delta t,\quad \omega=-\ln(1-w)/\Delta t &&\lab{($(1-q)^k=e^{-\gamma k\Delta t}$)}
+\end{align*}
+$\beta$: new infections per infective per step at $s=1$ (the linearisation at $i=0$, §6); $\gamma$: the geometric infectious period matched exactly; $\Rnot^{\rm ODE}=\beta/\gamma=\Rnot(1+O(q))$. These are the task's $\beta_{\rm mf},\gamma_{\rm mf}$; they agree with $F$ to first order only (§6).
+
+\section{Equilibria}
+\begin{align*}
+i=0&\Rightarrow s'=s+wr,\ r'=(1-w)r\ \Rightarrow\ \{(s,0)\}\ (w=0),\ \ (1,0)\ (w>0) &&\lab{(a segment / a point)}\\
+i>0,\ w>0&\Rightarrow r^*=\tfrac qw i^*,\quad s^*=1-i^*\bigl(1+\tfrac qw\bigr) &&\lab{($r'=r$; $s+i+r=1$)}\\
+i'=i&\iff \tfrac{g(i)}{i}:=p\,s^*(i)\,\phi(pi)-q=0,\qquad \phi(x)=\tfrac{1-(1-x)^z}{x} &&\lab{($s(1-e)=qi$)}
+\end{align*}
+$\phi$ decreasing ($1-(1-x)^z$ concave, $0$ at $0$: secant slopes fall), $\phi(0)=z$; $s^*(i)$ decreasing $\Rightarrow$ $g/i$ falls from $zp-q$ to $-q$ on $(0,\tfrac{w}{w+q})$: a unique endemic point $\iff zp>q\iff\Rnot>1$. SIRS preset: $(s^*,i^*)=(0.12776,0.14537)$; ODE limit $i^*=\omega(1-\gamma/\beta)/(\gamma+\omega)=0.14283$.
+
+\textbf{Final size of the map} ($w=0$, $i_\infty=0$):
+\begin{align*}
+r_\infty-r_0&=q\textstyle\sum_ki_k &&\lab{($r_{k+1}-r_k=qi_k$)}\\
+\ln\tfrac{s_\infty}{s_0}=z\textstyle\sum_k\ln(1-pi_k)&\le-zp\textstyle\sum_ki_k=-\Rnot\,(1-r_0-s_\infty) &&\lab{($\ln(1-x)\le-x$)}
+\end{align*}
+\begin{prop}
+$s_\infty^{\rm map}\le s_\infty^{\rm ODE}$, the M1 final size with $\Rnot=zp/q$: the map infects at least as many.
+\end{prop}
+\emph{Proof.} $h(s)=s-s_0e^{-\Rnot(1-r_0-s)}$ is concave, $h(0)<0<h(s_0)=s_0(1-e^{-\Rnot i_0})$ $\Rightarrow$ one root $s^{\rm ODE}_\infty$ in $(0,s_0)$, $h\le0$ left of it; $h(s^{\rm map}_\infty)\le0$ \lab{(line above)}. \qed\ Defaults: $2.85\cdot10^{-4}\le3.33\cdot10^{-4}$.
+
+\section{Linearization}
+$J=\partial(s',i')/\partial(s,i)$ with $r=1-s-i$, $e=(1-pi)^z$, $d=zps(1-pi)^{z-1}$; discrete time: stable $\iff|\mu_{1,2}|<1\iff$ (Jury) $\det J<1$, $1\mp\tr J+\det J>0$.
+\begin{center}\small
+\begin{tabular}{@{}lccccl@{}}\toprule
+state & $J$ & $\tr J$ & $\det J$ & $\tr^2-4\det$ & type\\\midrule
+general & $\bigl(\begin{smallmatrix}e-w&-d-w\\1-e&1-q+d\end{smallmatrix}\bigr)$ & & & & \\
+$(s,0)$, $w=0$ & $\bigl(\begin{smallmatrix}1&-zps\\0&1+zps-q\end{smallmatrix}\bigr)$ & $2+zps-q$ & $1+zps-q$ & $(zps-q)^2$ & attracting iff $s<1/\Rnot$\\
+$(1,0)$, $w>0$ & $\bigl(\begin{smallmatrix}1-w&-zp-w\\0&1+zp-q\end{smallmatrix}\bigr)$ & $2-w+zp-q$ & $(1-w)(1+zp-q)$ & $(zp-q+w)^2$ & saddle iff $\Rnot>1$\\
+$(s^*,i^*)$ & SIRS preset & $1.93201$ & $0.93544$ & $-9.08\cdot10^{-3}$ & stable focus\\\bottomrule
+\end{tabular}
+\end{center}
+$(s,0)$: $\mu_1=1$ along the segment. SIRS preset: $\mu=0.96601\pm0.04763\,i$, $|\mu|=0.96718$, period $2\pi/\arg\mu=127.5$ steps; $\ln\mu=-0.03337\pm0.04927\,i$ vs.\ ODE $\lambda\Delta t=-0.03419\pm0.04899\,i$ at the same point. Disease-free direction: $\mu=1+zps-q$ vs.\ $e^{\lambda\Delta t}=e^{zps}(1-q)$ \lab{(equal to first order)}; defaults, $s_0=0.99$: $\ln\mu=0.297$ vs.\ $\lambda=0.345$\,d$^{-1}$ ($zp=0.4$ is not small). Grid over the slider box ($z\in\{4,8\}$, $41\times41\times20$ in $(p,q,w)$, 39\,060 endemic points): $\min(1+\tr J+\det J)=1.83$, $\max|\mu|=0.99897$ $\Rightarrow$ no flip, no Neimark--Sacker: the endemic point of $F$ is always a stable node or focus.
+
+\section{Bifurcations}
+\textbf{Mean field}: transcritical at $\Rnot s_0=1$ ($\mu=1+zps_0-q$ crosses 1; $w>0$: $g'(0)=zp-q$ changes sign, the endemic point leaves $(1,0)$). \textbf{Lattice}: a percolation transition. Infective cell: $I$ for $L\sim\mathrm{Geom}(q)$ steps on $\{1,2,\dots\}$, one trial per step per neighbour:
+\begin{align*}
+T&=1-\E(1-p)^L=1-\textstyle\sum_{l\ge1}q(1-q)^{l-1}(1-p)^l=\frac{p}{p+q-pq} &&\lab{(geometric series)}
+\end{align*}
+Final set of an outbreak $=$ cluster of the seed in the graph with $x\to y$ open iff $x$ would infect $y$ ($\Prob=T$) (Grassberger; Kuulasmaa). Edges out of $x$ share $L_x$ (positively correlated) $\Rightarrow$ bond percolation is exact only for $q=1$ ($L\equiv1$): $T_c=\frac12$ ($z=4$, Kesten), $0.2504$ ($z=8$, Ouyang--Deng--Blöte); for $q<1$ an estimate. Three thresholds in $p$:
+\begin{align*}
+p^{\rm MF}&=\frac{q}{zs_0} &&\lab{(map, $\Rnot s_0=1$)}\\
+p^{\rm pairs}&=1-(1-q)^{1/(z-2)} &&\lab{($(z-1)\tfrac{\tau}{\tau+\gamma}=1$: tree-like neighbourhoods, $\varphi=0$)}\\
+p^{\rm bond}&=\frac{T_cq}{1-T_c(1-q)} &&\lab{($T(p)=T_c$)}
+\end{align*}
+$q=0.05$, $z=4$: $0.0125<0.0253<0.0476$. Scan ($128^2$, 24 single-seed runs per $p$): mean attack $0.006$ at $p=0.0414$, $0.105$ at $0.0511$ (38\,\% of runs $>5\,\%$), $0.63$ at $0.0631$; the map, one seed, is above $0.98$ from $p\approx0.03$ on.\\
+\textbf{Immunity as site dilution}: initial $R$ removes cells; $S$-cells percolate iff $1-r_0>p_c^{\rm site}=0.592746$ ($z=4$, Newman--Ziff), $0.407254$ ($z=8$, matching lattice). Herd immunity: lattice $r_0>0.407$ ($z=4$) for \emph{every} $p$; mean field $r_0>1-1/\Rnot$ ($0.9375$ at $\Rnot=16$).
+
+\section{Model-specific results: the mean-field limit}
+\begin{prop}
+Well-mixed chain, $x_k=(S_k,I_k)/N$, $x_0=\xi_0$, $K$ fixed: $\E\max_{k\le K}|x_k-F^k(\xi_0)|=O(N^{-1/2})$.
+\end{prop}
+\emph{Proof.}
+\begin{align*}
+\E[x_{k+1}\mid x_k]&=F(x_k) &&\lab{($\E\,\mathrm{Bin}(S,\pi)=S\pi$, $\pi=1-(1-pi)^z$)}\\
+\Var[x_{k+1,j}\mid x_k]&\le\tfrac1{2N} &&\lab{(two independent binomials, $\Var\le\tfrac n4$)}\\
+|e_{k+1}|\le L_F|e_k|+|\eta_{k+1}|\ &\Rightarrow\ \E|e_K|\le\textstyle\sum_{j\le K}L_F^{K-j}\,\E|\eta_j|=O(N^{-1/2}) &&\lab{($e_k=x_k-F^k\xi_0$; $F$ Lipschitz on $\Simplex$)}
+\end{align*}
+\qed\ Page ($N=65\,536$): chain vs.\ map $r_\infty$: $0.004\,\%$, $\imax$: $0.75\,\%$. The lattice has no such limit: $n\to\infty$ averages over space ($\CSI\to$ a deterministic value), not over neighbourhoods ($\CSI\ne1$).
+
+\textbf{Pair approximation} (continuous time, hazard $\tau$ per $S$--$I$ pair, $1-p=e^{-\tau\Delta t}$; $x_A=[A]/N$, $x_{AB}=[AB]/N$, $x_{ASI}$ triples):
+\begin{align*}
+\dot x_S&=-\tau x_{SI}+\omega x_R,\quad \dot x_I=\tau x_{SI}-\gamma x_I,\quad \dot x_{SS}=-2\tau x_{SSI}+2\omega x_{SR}\\
+\dot x_{SI}&=\tau(x_{SSI}-x_{ISI}-x_{SI})-\gamma x_{SI}+\omega x_{IR},\quad \dot x_{II}=2\tau(x_{ISI}+x_{SI})-2\gamma x_{II}\quad(\text{and }x_{SR},x_{IR},x_{RR})\\
+x_{ASI}&\approx(z-1)\,x_{SI}\,\frac{c_Ax_{AS}}{\sum_Bc_Bx_{BS}},\quad c_A=1-\varphi+\varphi C_{AI} &&\lab{(closure)}
+\end{align*}
+$\varphi=0$: $x_{ASI}=\frac{z-1}{z}x_{AS}x_{SI}/x_S$ (Keeling). Moore: $\varphi=\frac{12}{28}=\frac37$ (neighbour pairs that are neighbours). Normalised $\Rightarrow\sum_Ax_{ASI}=(z-1)x_{SI}$ $\Rightarrow$ $D_A=\sum_Bx_{AB}-zx_A$ obey $\dot D_S=\omega D_R$, $\dot D_I=-\gamma D_I$, $\dot D_R=\gamma D_I-\omega D_R$; start $x_{AB}=zx_Ax_B$ ($D=0$) $\Rightarrow D\equiv0$ (Keeling's unnormalised clustered form breaks it by $2\,\%$ at $z=8$).
+
+Page runs (seed 1, $256^2$, map/pairs from the lattice's initial counts):
+\begin{center}\small
+\begin{tabular}{@{}llcccc@{}}\toprule
+preset & quantity & lattice & pairs & map & $\CSI$ at peak\\\midrule
+epidemic, $p=0.1$ & $r_\infty-r_0$; $\imax$ & 0.9859; 0.279 & 0.9837; 0.475 & 0.9997; 0.622 & 0.40\\
+below threshold, $T=0.42$ & $r_\infty-r_0$; $\imax$ & 0.237; 0.030 & 0.613; 0.070 & 0.927; 0.280 & 0.37\\
+Moore, $z=8$, $p=0.05$ & $r_\infty-r_0$; $\imax$ & 0.9962; 0.355 & 0.9959; 0.521 & 0.9997; 0.619 & 0.51\\
+SIRS, $w=0.01$ & $\bar i$, 2nd half & 0.0979 & 0.1147 & 0.1454 & 0.40\\
+herd, $r_0=0.5$, $p=0.2$ & $r_\infty-r_0$ & 0.125 & 0.312 & 0.501 & 0.15\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{Slower}: growth only at cluster boundaries ($\CSI<1$); defaults: peak $0.279$ at step 49 vs.\ $0.622$ at step 21.
+  \item \textbf{Final size}: pairs within $0.22\,\%$ far above threshold, $-61\,\%$ off below it: no loops in the closure $\Rightarrow$ its threshold is the Bethe lattice's ($T_c=\frac13$ vs.\ $\frac12$, $z=4$).
+  \item $z=8$: closer to mean field (exact as $z\to\infty$). SIRS: endemic level $-33\,\%$ (patchy: infection at the edges of regrown $S$ patches).
+\end{itemize}
+
+\section{Numerical scheme used on the website}
+\begin{algorithm}[H]\small
+\caption{one lattice step (codes $S=0$, $I=1$, $R=2$; double buffer $a\to b$)}
+\begin{algorithmic}[1]
+\State $P_k\gets1-(1-p)^k$, $k=1,\dots,8$ \Comment{table}
+\ForAll{cells $x$ (row-major, periodic indices)}
+  \If{$a_x=S$} $k\gets\sum_{y\in\Nb(x)}(a_y\mathbin{\&}1)$; $b_x\gets I$ if $k>0$ and $U<P_k$, else $S$ \Comment{$a_y\&1=[a_y=I]$}
+  \ElsIf{$a_x=I$} $b_x\gets R$ if $U<q$, else $I$
+  \Else\ $b_x\gets S$ if $w>0$ and $U<w$, else $R$
+  \EndIf
+\EndFor
+\State swap$(a,b)$ \Comment{all cells read the old state}
+\end{algorithmic}
+\end{algorithm}
+\vspace{-6pt}
+\begin{itemize}
+  \item $U=(u+\frac12)2^{-32}$, $u$ from xoshiro128** (seed in the URL); no draw where the outcome is fixed ($k=0$; $w=0$). Chain: exact binomials (BTRS), derived seed; both stepped together; absorbing SIR states skipped. $\approx0.5$\,ms per lattice step at $256^2$ (Node).
+  \item $F$ iterated exactly; $s_\infty^{\rm map}$: iterate until $i<10^{-15}$; endemic point: 200 bisections on $g$. ODE limit and pairs: RK4, $h=\min(\Delta t/4,\,0.25/(\beta+\gamma+\omega))$ resp.\ $\min(\Delta t/4,\,0.2/(z\tau+\gamma+\omega))$.
+  \item Records: $s,i,r$ of lattice and chain every step; $\CSI$ every $\lceil K/300\rceil$ steps; the lattice every $\lceil(K+1)N/(4\cdot48\,\mathrm{MB})\rceil$ steps at 2 bits per cell (scrubber).
+  \item Scan (Web Worker): 16 log-spaced $p\in[0.4\,q/z,\ 2.5\,p^{\rm bond}]$, 24 runs each on $128^2$, one seed, until $I=0$; run $m$ at point $j$ seeded $7919\,\mathrm{seed}+1009j+m$; interleaved over $p$.
+  \item Node tests (same code): ball of radius $k$ for $p=1$, $q=0$ ($2k^2+2k+1$; $(2k+1)^2$); checkerboard $\Pr(S\to I)=1-(1-p)^4$ within 5 SE; pair sums; chain $\to F$ within 1\,\%; $s_\infty^{\rm map}\to$ M1 as $q\to0$. SymPy: \texttt{check\_07}.
+\end{itemize}
+
+\section{Website mapping}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+on the page & mathematical object \\ \midrule
+sliders $p,q,w,z,\Delta t$ / $\Rnot,q,w,z$; $i_0,r_0$; random / one seed; $n$, $K$ & coefficients of \eqref{eq:m7} and $F$; initial data; lattice side, steps \\
+lattice canvas, hover & $\sigma^{(k)}$ (S·I·R colours); $k_x$ and $1-(1-p)^{k_x}$ of the cell \\
+phase plane: particles, dashed curves, segment, markers & $(F(x)-x)/\Delta t$; $\Delta s=0$, $\Delta i=0$ ($s=qi/(1-(1-pi)^z)$, from $(1/\Rnot,0)$); §5--6 \\
+phase plane: yellow path, white / orange arrow & lattice $(s_k,i_k)$; mean-field step at the lattice's state / its actual step \\
+phase plane and time series: other lines & chain, map, pairs, ODE limit (§2, §4, §8) \\
+time series, scrubber & $s,i,r$ of the lattice; replay of recorded frames \\
+$\CSI$ tab & $\CSI(k)$: lattice, pairs, $1$ (mean field) \\
+attack rate tab & scan of §7: mean $\pm2$ SE, fraction $>5\,\%$, map (one seed), $p^{\rm MF}$, $p^{\rm pairs}$, $p^{\rm bond}$ \\
+stability tab & $\ln\mu/\Delta t$ of $F$ vs.\ $\lambda$ of the ODE limit at the fixed points (§6) \\
+derived, theory boxes & §4--7 quantities; chain vs.\ map graded; lattice vs.\ approximation: signed deviation (the result, not an error) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+{\footnotesize\textbf{References.}
+P.~Grassberger, On the critical behavior of the general epidemic process and dynamical percolation, \emph{Math.\ Biosci.} 63 (1983).
+K.~Kuulasmaa, The spatial general epidemic and locally dependent random graphs, \emph{J.\ Appl.\ Probab.} 19 (1982).
+M.~J.~Keeling, The effects of local spatial structure on epidemiological invasions, \emph{Proc.\ R.\ Soc.\ B} 266 (1999).
+H.~Kesten, The critical probability of bond percolation on the square lattice equals 1/2, \emph{Comm.\ Math.\ Phys.} 74 (1980).
+M.~E.~J.~Newman, R.~M.~Ziff, Efficient Monte Carlo algorithm and high-precision results for percolation, \emph{Phys.\ Rev.\ Lett.} 85 (2000).
+Z.~Ouyang, Y.~Deng, H.~W.~J.~Blöte, Equivalent-neighbor percolation models in two dimensions, \emph{Phys.\ Rev.\ E} 98 (2018).
+I.~Z.~Kiss, J.~C.~Miller, P.~L.~Simon, \emph{Mathematics of Epidemics on Networks}, Springer 2017.\par}
+\end{document}
