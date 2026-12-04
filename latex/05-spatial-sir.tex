@@ -1,0 +1,134 @@
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+\begin{document}
+\notetitle{M5}{Spatial SIR}{reaction--diffusion, travelling fronts and the minimal wave speed}{spatial-sir}
+
+\section{Setting}
+\begin{itemize}
+  \item Densities $s,i,r$ on a square $\Omega=[0,L]^2$, as fractions of a uniform local carrying density. Infection is local mass action ($\beta s i$), recovery is at rate $\gamma$, as in M1.
+  \item Individuals move as independent random walks. Infectives diffuse with $D_i$; susceptibles and recovered with $D_s$ ($D_s=0$: Källén--Arcuri--Murray rabies model, where only infected foxes roam).
+  \item Reflecting walls: zero flux through $\partial\Omega$. Initial data: background $(s_0,0,1-s_0)$; seeds take a fraction $i_0$ from the susceptibles.
+\end{itemize}
+\input{generated/spatial-sir-params.tex}
+
+\section{Model}
+\begin{equation}\label{eq:m5}
+\partial_t s = -\beta s i + D_s\Lap s,\qquad
+\partial_t i = \beta s i-\gamma i + D_i\Lap i,\qquad
+\partial_t r = \gamma i + D_s\Lap r,\qquad
+\partial_{\mathbf n}(s,i,r)\big|_{\partial\Omega}=0,
+\end{equation}
+\[
+(s,i,r)(x,0) = (s_0,\,0,\,1-s_0) + i_0\,(-1,\,1,\,0)\,\mathbf 1_{\text{seed}}(x).
+\]
+Seeds on the page: a stripe $\{x_1<w\}$ (planar front), a disc at the centre (radial front), or 7 random discs from the seeded PRNG; $w=\max(L/50,\,2\Delta x)$. Without diffusion every point runs its own M1 epidemic. With $D_i>0$ infection spreads as a front.
+
+\section{Invariants and reductions}
+\begin{itemize}
+  \item \textbf{Total mass.} $\frac{\dd}{\dd t}\int_\Omega(s+i+r) = \int_{\partial\Omega}\bigl(D_s\partial_{\mathbf n}s + D_i\partial_{\mathbf n}i + D_s\partial_{\mathbf n}r\bigr) = 0$. Locally $s+i+r$ is \emph{not} conserved unless $D_s=D_i$.
+  \item \textbf{Positivity.} The invariant region $\{s,i,r\ge0\}$ is preserved: each reaction term is $\ge0$ on the face where its variable vanishes, and the heat semigroup is positive (maximum principle). For $D_s=0$, $s$ decreases pointwise: $s_t = -\beta s i\le0$.
+  \item \textbf{Pointwise first integral} ($D_s=0$). From $s_t/s = -\beta i$ and $r_t = \gamma i$: $\partial_t(\ln s + \Rnot r) = 0$, so
+  \[ s(x,t) = s(x,0)\,e^{-\Rnot\,(r(x,t)-r(x,0))}. \]
+  This is M1's relation at every point. What diffusion changes is the \emph{local} amount $r(x,\infty)$, because infectives move in and out.
+\end{itemize}
+
+\section{Nondimensionalization}
+$\tau=\gamma t$, $\xi = x/\ell_D$ with the diffusion length $\ell_D=\sqrt{D_i/\gamma}$ (the distance an infective travels in one infectious period):
+\begin{equation}\label{eq:m5nd}
+\partial_\tau s = -\Rnot s i + \delta\Lap s,\qquad \partial_\tau i = (\Rnot s-1)\,i + \Lap i,\qquad \partial_\tau r = i + \delta\Lap r,\qquad \xi\in[0,\ell]^2,
+\end{equation}
+with $\Rnot=\beta/\gamma$, $\delta = D_s/D_i$, $\ell=L/\ell_D$. Speeds scale with $\gamma\ell_D=\sqrt{D_i\gamma}$; the dimensionless front speed $\tilde c^* = 2\sqrt{\Rnot s_0-1}$ depends on $\Rnot s_0$ only. The ``$c^*$ vs.\ $\Rnot s_0$'' tab is therefore a single curve for all $(\beta,\gamma,D_i)$.
+
+\section{Equilibria}
+Every spatially uniform state $(\bar s,0,\bar r)$ is an equilibrium, which gives a two-parameter continuum, as in M1. For $D_s>0$ these are the only ones with $i\equiv0$: Neumann-harmonic functions are constant. For $D_s=0$, any profile $(s(x),0,r(x))$ is stationary; this is what the epidemic leaves behind.
+
+\section{Linearization}
+At $(\bar s,0,\bar r)$, a Fourier mode $e^{ik\cdot x+\lambda t}$ gives a block-triangular symbol, because $i$ decouples at $i=0$:
+\[
+\hat J(k) = \begin{pmatrix} -D_s|k|^2 & -\beta\bar s & 0\\ 0 & \beta\bar s-\gamma-D_i|k|^2 & 0\\ 0 & \gamma & -D_s|k|^2\end{pmatrix},\qquad
+\lambda_i(k) = \beta\bar s-\gamma - D_i|k|^2,\quad \lambda_{s}=\lambda_r = -D_s|k|^2 .
+\]
+The state is unstable iff $\beta\bar s>\gamma$, in the band $|k|<k_c=\sqrt{(\beta\bar s-\gamma)/D_i}$; $k=0$ grows fastest. Diffusion only damps (no Turing instability). On $\Omega$ the admissible modes are $\cos(\pi m_1x_1/L)\cos(\pi m_2x_2/L)$, $|k| = \pi|m|/L$. Ahead of the front ($\bar s=s_0$) the state is unstable when $\Rnot s_0>1$. Behind it ($\bar s=\sinf<1/\Rnot$) every mode decays. The kinetic block is M1's $J(s,0)$, shown on the page.
+
+\section{Bifurcations}
+\begin{itemize}
+  \item \textbf{Invasion threshold} $\Rnot s_0=1$. Below it, $i\le i_0\,e^{(\beta s_0-\gamma)t}$ by comparison, so seeds die out locally. Above it a front invades, with
+  $\cstar = 2\sqrt{D_i\gamma(\Rnot s_0-1)}$: a square-root onset, the curve of the ``$c^*$ vs.\ $\Rnot s_0$'' tab.
+  \item \textbf{Minimal speed as a node--focus transition} of the wave ODE (§8). At $(s_0,0,0)$ the leading-edge eigenvalues are $\lambda_\pm = \bigl(c\pm\sqrt{c^2-4D_i r}\bigr)/2D_i$, with $r=\beta s_0-\gamma$. For $c<\cstar$ they are complex, the orbit spirals around $i=0$, and no non-negative wave exists. At $c=\cstar$ there is a double root $\lambda^* = \sqrt{r/D_i} = \cstar/2D_i$.
+\end{itemize}
+
+\section{Model-specific results}
+\textbf{Travelling waves.} Put $s=S(\xi)$, $i=I(\xi)$ with $\xi=x_1-ct$ and $D_s=0$:
+\[
+S' = \frac{\beta}{c}\,S I,\qquad D_i I'' + cI' + (\beta S-\gamma) I = 0,\qquad (S,I)(-\infty)=(\sinf,0),\ (S,I)(+\infty) = (s_0,0).
+\]
+The quantity $K = S+I-\tfrac1\Rnot\ln S + \tfrac{D_i}{c}I'$ is conserved ($K'=0$). Comparing its two ends gives Kendall's result:
+\begin{equation}\label{eq:sinf}
+s_0-\sinf = \frac{1}{\Rnot}\ln\frac{s_0}{\sinf}\qquad(D_s=0),
+\end{equation}
+the M1 final-size relation: behind the front the susceptibles are depleted exactly as in a well-mixed epidemic. In the $(s,i)$ plane the wave orbit satisfies $H(s,i) = H_0-\tfrac{D_i}{c}\,i'(\xi)$, with $H$ M1's first integral. It is close to the well-mixed orbit and has the same end points, as the phase plane on the page shows.
+\emph{Computation.} The rest state $(\sinf,0,0)$ has a one-dimensional unstable manifold $I\propto e^{\mu\xi}$, $D_i\mu^2+c\mu+\beta\sinf-\gamma=0$, $\mu>0$. One integration along it (Dormand--Prince, $\mathrm{rtol}=10^{-11}$) at $c=\cstar$ lands on $(s_0,0,0)$ to $10^{-8}$ and conserves $K$ to $10^{-8}$. This is the dashed profile on the slice. For $\beta=0.5,\gamma=0.1,D_i=1$: $\imax^{\text{wave}}=0.4762$, against the well-mixed $0.4781$.
+
+\textbf{Which speed is selected: pulled fronts.} Since $\beta s i\le\beta s_0 i$, the front is pulled by its linear leading edge. From compactly supported data the speed converges to the minimal one, $\cstar = 2\sqrt{D_i(\beta s_0-\gamma)}$ (Aronson--Weinberger), but slowly. For a planar front (Bramson)
+\[
+x_f(t) = \cstar t - \frac{3}{2\lambda^*}\ln t + O(1),\qquad
+\bar c_{[t_a,t_b]} = \cstar - \frac{3}{2\lambda^*}\,\frac{\ln(t_b/t_a)}{t_b-t_a}+O(t^{-3/2}).
+\]
+A radial front in $d$ dimensions has $(d+2)/2\lambda^*$ in place of $3/2\lambda^*$. With $u=\rho^{-(d-1)/2}v$ the radial Laplacian becomes $v''-\tfrac{(d-1)(d-3)}{4\rho^2}v$. The extra $\tfrac{d-1}{2\lambda^*}\ln t$ is the eikonal curvature term $c_n = \cstar - D_i\kappa$, $\kappa=(d-1)/\rho$. At moderate times the page uses the measured radius, $\cstar - \tfrac{3}{2\lambda^*}\tfrac{\ln(t_b/t_a)}{t_b-t_a} - D_i\langle1/\rho\rangle$.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+case ($\Delta x = 0.39$\,km, $\nu=0.2$) & $\cstar$ & fitted $\bar c$ & vs.\ $\cstar$ & vs.\ corrected & $\imax$: sim / wave\\\midrule
+planar $\beta=0.5,\gamma=0.1,D_i=1$ & 1.2649 & 1.2191 & $-3.62\,\%$ & $-0.28\,\%$ & 0.4770 / 0.4762\\
+planar $\beta=0.3,\gamma=0.1,D_i=0.5$ & 0.6325 & 0.6092 & $-3.68\,\%$ & $-0.32\,\%$ & 0.2993 / 0.2986\\
+planar $\beta=1,\gamma=0.2,D_i=2,s_0=0.8$ & 2.1909 & 2.1068 & $-3.84\,\%$ & $+0.11\,\%$ & 0.3216 / 0.3212\\
+radial, $L=100$, $256^2$ & 1.2649 & 1.1870 & $-6.16\,\%$ & $+3.57\,\%$ & 0.4645 / 0.4762\\
+radial, $L=200$, $512^2$ & 1.2649 & 1.2094 & $-4.39\,\%$ & $+0.16\,\%$ & \\\bottomrule
+\end{tabular}
+\end{center}
+Planar runs use $L=100$\,km, $n=256$ (the page grid) and fit over the second half of the run. The three test sets meet the $5\,\%$ criterion, and the remaining deficit is the logarithmic correction: it is not numerical error. Radial fronts are also curved, and the $L=100$ window ($t\in[20,39]$\,d) is too early for the asymptotics.
+\emph{Final state:} $\sinf$ measured behind the front (median over the middle third of the slice, once $i<10^{-3}\imax$) is $-1.19\,\%$, $-0.59\,\%$, $-0.30\,\%$ off~\eqref{eq:sinf} for $\nu=0.2,0.1,0.05$. The error is first order in $\Delta t$ (§9).
+\emph{Vaccinated strips} ($s\to r$ across a width $w$) only delay the front. Infectives leak across, decaying over $\ell_D$, and in a deterministic KPP equation any leak regrows. Measured delays for $w=2,5,10,20,30$\,km: $1.2,2.5,4.9,9.8,16.5$\,d, i.e.\ $0.6$--$0.75\,w/\cstar$.
+
+\section{Numerical scheme used on the website}
+Cell-centred grid $x_{jk} = ((j+\tfrac12)\Delta x,(k+\tfrac12)\Delta x)$, $\Delta x=L/n$. Five-point Laplacian $\Delta_h$. Zero flux: the ghost value beyond a wall equals the boundary value (a clamped index). Then $\sum_{jk}(\Delta_h u)_{jk}=0$, so the scheme conserves $\sum(s+i+r)$ up to round-off (measured $\le 10^{-5}$ relative in float32). The one-dimensional operator has the exact eigenpairs $\cos\bigl(\pi m(j+\tfrac12)/n\bigr)$, $-\tfrac{4}{\Delta x^2}\sin^2\tfrac{\pi m}{2n}$.
+\begin{algorithm}[H]\small
+\caption{one forward-Euler step (WebGL2 fragment shader; identical CPU reference \texttt{RD2.step})}
+\begin{algorithmic}[1]
+\ForAll{cells $c$ \textbf{in parallel}}
+  \State $\ell_u \gets u_{c\pm e_1}+u_{c\pm e_2}-4u_c$ for $u\in\{s,i,r\}$, neighbour indices clamped to the grid
+  \State $f\gets \beta s_c i_c$;\quad $s'_c\gets s_c+\Delta t(-f+D_s\ell_s/\Delta x^2)$;\quad $i'_c\gets i_c+\Delta t(f-\gamma i_c+D_i\ell_i/\Delta x^2)$;\quad $r'_c\gets r_c+\Delta t(\gamma i_c + D_s\ell_r/\Delta x^2)$
+\EndFor
+\State swap the two RGBA32F textures (ping-pong)
+\end{algorithmic}
+\end{algorithm}
+\begin{itemize}
+  \item \textbf{Stability.} Mode $k$ is multiplied by $1+\Delta t\,\lambda_h(k)$ per step, with $\lambda_h\ge r-8D/\Delta x^2$ (the checkerboard). Hence $\nu = D_{\max}\Delta t/\Delta x^2\le\tfrac14$ with $D_{\max}=\max(D_s,D_i)$. The task statement's $\Delta t\le\Delta x^2/4D$ is this bound with $D=D_{\max}$; with Neumann walls the top mode allows $\nu\le 1/(4\sin^2\frac{\pi(n-1)}{2n})$, which is $\tfrac14(1+O(n^{-2}))$. Default $\nu=0.2$; the slider goes to $0.3$ so the blow-up can be watched. Also $(\beta+\gamma)\Delta t\le0.05$.
+  \item \textbf{Accuracy.} Consistency $O(\Delta t+\Delta x^2)$. The leading edge moves at $c^*_\Delta=\min_\lambda \ln(1+\Delta t\,\sigma_h(\lambda))/(\lambda\Delta t)$ with $\sigma_h = r + D_i(2\cosh\lambda\Delta x-2)/\Delta x^2 = r+D_i\lambda^2+D_i\lambda^4\Delta x^2/12+\dots$. Space makes it faster, time slower; at the defaults $c^*_\Delta = 1.2529$ ($-0.95\,\%$). Euler's product $\prod(1-\Delta t\beta i_n)$ depletes $s$ by an extra $\tfrac{\Delta t\beta^2}{2}\int i^2$ in the exponent, which is the $O(\Delta t)$ bias of $\sinf$.
+  \item \textbf{GPU.} State in two RGBA32F textures (\texttt{EXT\_color\_buffer\_float}); painting is one more full-screen pass. All readbacks are asynchronous (\texttt{PIXEL\_PACK\_BUFFER} plus fence): the slice row every frame; at each record ($\approx T_L/240$) the $16\times16$ block sums, the tracking row and a $112^2$ thumbnail for the scrubber. GPU and CPU fields agree to $1.2\cdot10^{-7}$ (one float32 ulp) after 200 steps. Without WebGL2 the CPU stepper runs.
+  \item \textbf{Front tracking.} On the row through the seed: largest $x$ with $i=0.1\,\imax^{M1}$ (linear interpolation); least squares over the second half of the samples clear of the seed ($>w+4/\lambda^*$) and of the far wall ($>5/\lambda^*$).
+\end{itemize}
+
+\section{Website mapping}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+on the page & mathematical object \\ \midrule
+sliders $\beta,\gamma,D_i,D_s,L$ / $\Rnot,\delta,\ell$; $s_0,i_0$ & coefficients of \eqref{eq:m5} / \eqref{eq:m5nd}; initial data \\
+field (S·I·R, $\log_{10}i$, $s$, $r$), brush & $(s,i,r)(\cdot,t)$ on $\Omega$; infect / immunise / erase, replayed at their step \\
+slice, yellow dot, white tick & $x_1\mapsto(s,i,r)$; tracked front $x_f(t)$; $x_0+\cstar t$ \\
+slice tab: dashed, $\log$ & travelling wave at $\cstar$ (shooting) aligned at $x_f$; $e^{-\lambda^*(x-x_f)}$; $\sinf$ of \eqref{eq:sinf} \\
+phase plane: dots, yellow, dashed, band & cells $(s,i)$; slice orbit; wave orbit; M1 orbit $H=H_0$ through $(s_0,0^+)$ \\
+time series & spatial means $\bar s,\bar i,\bar r$ and $x_f/L$ against $(x_0+\cstar t)/L$; scrubber replays recorded frames \\
+$x$--$t$ tab & kymograph of $\log_{10} i$ on the slice; $x_f(t)$ vs.\ the lines $x_0\pm\cstar t$ \\
+stability tab & $\Delta t\,\lambda_h(k)$ of the discrete $i$-mode and the s/r modes vs.\ the Euler limit $-2$ ($\nu\le\tfrac14$) \\
+$\cstar$ vs.\ $\Rnot s_0$ tab & $\tilde c^* = 2\sqrt{\Rnot s_0-1}$; this run; 1-D planar runs and the three test sets \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+{\footnotesize\textbf{References.} D.~G.~Kendall, Discussion of ``Measles periodicity and community size'' by M.~S.~Bartlett, \emph{J.\ R.\ Stat.\ Soc.\ A} 120 (1957).
+A.~Källén, P.~Arcuri, J.~D.~Murray, A simple model for the spatial spread and control of rabies, \emph{J.\ Theor.\ Biol.} 116 (1985).
+J.~D.~Murray, \emph{Mathematical Biology II}, 3rd ed., Springer 2003, ch.~13.
+D.~G.~Aronson, H.~F.~Weinberger, Multidimensional nonlinear diffusion arising in population genetics, \emph{Adv.\ Math.} 30 (1978).
+M.~Bramson, Convergence of solutions of the Kolmogorov equation to travelling waves, \emph{Mem.\ AMS} 285 (1983).
+W.~van Saarloos, Front propagation into unstable states, \emph{Phys.\ Rep.} 386 (2003).}
+\end{document}
