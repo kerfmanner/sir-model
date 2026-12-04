@@ -34,6 +34,14 @@ assert sp.solve([f.subs({th: 0, r: 1 - s - i}).subs({s: su, i: iu}) for f in (fs
 Jd = sp.Matrix([fs, fi]).subs(r, 1 - s - i).jacobian([s, i]).subs({s: 1, i: 0})
 assert Jd.subs(th, 0) == sp.Matrix([[-omega, -omega], [0, -gamma]])
 assert sp.simplify(Jd.subs(th, 1)[1, 1] - (beta - gamma)) == 0
+# case table (one cell, r = 1 - s - i): disease-free without threshold, and the endemic state with a = beta i*
+assert sp.simplify(Jd.subs(th, 1) - sp.Matrix([[-omega, -beta - omega], [0, beta - gamma]])) == sp.zeros(2, 2)
+assert sp.simplify(Jd.subs(th, 1).det() + omega * (beta - gamma)) == 0
+assert sp.simplify(Jd.subs(th, 0).trace() + gamma + omega) == 0 and sp.simplify(Jd.subs(th, 0).det() - gamma * omega) == 0
+Je = sp.Matrix([fs, fi]).subs(r, 1 - s - i).jacobian([s, i]).subs({s: ss, i: ii, th: 1})
+ae = beta * ii
+assert sp.simplify(Je - sp.Matrix([[-ae - omega, -gamma - omega], [ae, 0]])) == sp.zeros(2, 2)
+assert sp.simplify(Je.trace() + ae + omega) == 0 and sp.simplify(Je.det() - ae * (gamma + omega)) == 0
 
 # 6. Fourier symbol at the endemic state, K = |k|^2: with a = beta i* the Routh-Hurwitz quantities are positive polynomials
 a = sp.symbols('a', positive=True)
@@ -142,4 +150,8 @@ for _ in range(30):
     m_ = 0.5 * (lo_ + hi_)
     lo_, hi_ = (m_, hi_) if shoot(m_) < 0 else (lo_, m_)
 assert abs(0.5 * (lo_ + hi_) - 0.4414886) < 1e-6, 0.5 * (lo_ + hi_)
+# 9. discrete sub-threshold step: i' = (1 - 4 nu - gamma dt) i + nu * (sum of 4 neighbours); weights sum to 1 - gamma dt
+nu_, gdt = sp.symbols('nu gdt', nonnegative=True)
+assert sp.simplify((1 - 4 * nu_ - gdt) + 4 * nu_ - (1 - gdt)) == 0
+assert abs(4 * 1.0 * (1 / 6) / (500 / 256)**2 + 0.1 / 6 - 0.191) < 1e-3          # defaults: 4 nu_i + gamma dt
 print('check_06_spatial_sirs: ok')

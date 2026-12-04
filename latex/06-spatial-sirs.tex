@@ -1,109 +1,122 @@
 \documentclass[10pt,a4paper]{article}
 \input{preamble}
 \newcommand{\ind}{\chi}                                   % indicator 1{i > i_c}
+\newcommand{\Tref}{T_{\rm ref}}
 \begin{document}
 \notetitle{M6}{Spatial SIRS}{waning immunity and movement: an excitable medium with spiral waves}{spatial-sirs}
 
 \section{Setting}
 \begin{itemize}
-  \item Densities $s,i,r$ on $\Omega=[0,L]^2$ with the kinetics of M3: mass-action infection, recovery at rate $\gamma$, loss of immunity at rate $\omega$ ($\mu=0$). Movement is diffusion, as in M5: infectives with $D_i$, susceptibles and recovered with $D_s$ (default $D_s=0$). Zero flux through $\partial\Omega$.
-  \item \textbf{Transmission threshold $i_c$.} No local transmission where the prevalence is at most $i_c$. In the deterministic PDE ($i_c=0$) the prevalence behind a wave never reaches zero. Its tail is still positive when the cell becomes susceptible again, so it re-ignites everywhere at once. This is Mollison's ``atto-fox'' problem: the rabies PDE keeps $10^{-18}$ foxes per km$^2$ infectious. In a real population a fraction below one individual per patch cannot transmit, and the cut-off stands for that. With $i_c=0$, the system in the task statement, waves fade into the M3 endemic state (§7). The threshold is the modelling change that makes the requested persistent spiral waves possible; $i_c\to0$ on the page recovers the original system.
+  \item State $(s,i,r)(x,t)$, $x\in\Omega=[0,L]^2$: local fractions. Kinetics of M3 with $\mu=0$: incidence $\beta si$, recovery $\gamma i$, waning $\omega r$. Movement: $D_i\Lap i$; $D_s\Lap s$, $D_s\Lap r$ (default $D_s=0$). Zero flux on $\partial\Omega$.
+  \item Transmission threshold: incidence $\beta si\,\ind$, $\ind=\mathbf 1_{\{i>i_c\}}$. A prevalence below one individual per patch cannot transmit (Mollison's ``atto-fox'' cut-off: without it the rabies PDE keeps $10^{-18}$ foxes/km$^2$ infectious).
+  \item \textbf{Correction to the task statement} (plain SIRS--diffusion, $i_c=0$): the tail $i>0$ behind a wave regrows once $s>1/\Rnot$ $\Rightarrow$ waves fade into the M3 focus (§7; preset ``No threshold''). Persistent spirals need $i_c>0$; $i_c\to0$ recovers the original system.
 \end{itemize}
 \input{generated/spatial-sirs-params.tex}
 
 \section{Model}
-With $\ind = \mathbf 1_{\{i>i_c\}}$:
 \begin{equation}\label{eq:m6}
-\partial_t s = -\beta s i\,\ind + \omega r + D_s\Lap s,\qquad
-\partial_t i = \beta s i\,\ind-\gamma i + D_i\Lap i,\qquad
-\partial_t r = \gamma i - \omega r + D_s\Lap r,\qquad
-\partial_{\mathbf n}(s,i,r)\big|_{\partial\Omega}=0.
+\partial_t s = \underbrace{-\beta s i\,\ind + \omega r}_{f_s} + D_s\Lap s,\qquad
+\partial_t i = \underbrace{\beta s i\,\ind-\gamma i}_{f_i} + D_i\Lap i,\qquad
+\partial_t r = \underbrace{\gamma i - \omega r}_{f_r} + D_s\Lap r,\qquad
+\partial_{\mathbf n}(s,i,r)\big|_{\partial\Omega}=0,
 \end{equation}
-Initial data take three values: background $(s_0,0,1-s_0)$, seeds $(s_0-i_0,\,i_0,\,1-s_0)$, immune $(0,0,1)$. Layouts: \emph{spiral}, an infected stripe in the upper half ending at the centre with an immune block behind it, whose free end curls up; \emph{pair}, a short segment with an immune block behind it (two counter-rotating spirals); \emph{random}, a smooth phase field $\varphi\in[0,1)$ (random phases on a $6\times6$ lattice from the seeded PRNG) mapped onto one recovery cycle; \emph{stripe} and \emph{disc}, first fronts into fresh medium. The brush can also infect, immunise or erase.
+$(s,i,r)(x,0)\in\{(s_0,0,1-s_0)\ \lab{background},\ (s_0-i_0,i_0,1-s_0)\ \lab{seed},\ (0,0,1)\ \lab{immune}\}$. Layouts: \emph{spiral} (infected stripe ending at the centre, immune block behind it: a broken front), \emph{pair} (two counter-rotating spirals), \emph{random} (phase field $\varphi$ from a seeded $6\times6$ lattice of random phases, mapped onto one recovery cycle), \emph{stripe}/\emph{disc} (first fronts into fresh medium); brush: infect, immunise, erase.
 
-\section{Invariants}
-\textbf{Total mass.} The reaction terms sum to zero, whatever $\ind$ is, so with zero flux $\int_\Omega(s+i+r)$ is constant. Locally $n=s+i+r$ obeys $n_t = D_s\Lap n + (D_i-D_s)\Lap i$: conserved pointwise only if $D_s=D_i$; for $D_s=0$ cells gain and lose mass through moving infectives. \textbf{Positivity} holds as in M5: each reaction term is $\ge0$ on the face where its variable vanishes, whatever the indicator.
+\section{Invariants and reductions}
+\begin{align*}
+\tfrac{\dd}{\dd t}\textstyle\int_\Omega(s+i+r) &= \textstyle\int_\Omega(f_s+f_i+f_r) + \sum_u D_u\oint_{\partial\Omega}\partial_{\mathbf n}u = 0 &&\lab{($f_s+f_i+f_r=0$ for $\ind\in\{0,1\}$; $\partial_{\mathbf n}u=0$)}\\
+\partial_t(s+i+r) &= D_s\Lap(s+i+r)+(D_i-D_s)\Lap i &&\lab{(pointwise conserved iff $D_s=D_i$)}\\
+f_s|_{s=0}=\omega r,\ \ f_i|_{i=0}&=0,\ \ f_r|_{r=0}=\gamma i\ \ (\ge0) &&\lab{(positivity, as M5)}
+\end{align*}
+Reduction: one cell, $r=1-s-i$ $\Rightarrow$ the planar M3 field with $\ind$ (phase plane of the page).
 \begin{prop}[sub-threshold extinction]
-If $\|i(\cdot,t_0)\|_\infty\le i_c$, then $\|i(\cdot,t)\|_\infty\le e^{-\gamma(t-t_0)}\|i(\cdot,t_0)\|_\infty$ for all $t\ge t_0$.
+$\|i(\cdot,t_0)\|_\infty\le i_c\ \Rightarrow\ \|i(\cdot,t)\|_\infty\le e^{-\gamma(t-t_0)}\|i(\cdot,t_0)\|_\infty$ for all $t\ge t_0$.
 \end{prop}
-\emph{Proof.} While $i\le i_c$ everywhere, $i$ solves the linear problem $i_t = D_i\Lap i-\gamma i$ with Neumann data. By the maximum principle, $e^{\gamma t}i$ stays below its initial maximum. So $i$ never exceeds $i_c$, and the bound holds for all $t\ge t_0$. \qed
-
-The disease-free state thus attracts every state whose prevalence is below the threshold everywhere. In M3 it is unstable for $\Rnot>1$.
+\emph{Proof.}
+$i\le i_c\Rightarrow\ind=0\Rightarrow i_t=D_i\Lap i-\gamma i$ \lab{(linear, Neumann)} $\Rightarrow\max_x e^{\gamma t}i$ non-increasing \lab{(maximum principle)} $\Rightarrow i\le i_c$ persists. \qed\\
+$\Rightarrow$ the disease-free state attracts $\{\|i\|_\infty\le i_c\}$; for $i_c=0$ (M3) it is unstable when $\Rnot>1$.
 
 \section{Nondimensionalization}
-Take $\tau=\gamma t$ and $\xi=x/\ell_D$, with $\ell_D=\sqrt{D_i/\gamma}$ as in M5:
+$t=\tau/\gamma$, $x=\ell_D\xi$, $\ell_D=\sqrt{D_i/\gamma}$:
 \begin{equation}\label{eq:m6nd}
 \partial_\tau s = -\Rnot s i\,\ind + \hat\omega r + \delta\Lap s,\qquad
 \partial_\tau i = (\Rnot s\,\ind-1)\,i + \Lap i,\qquad
-\partial_\tau r = i - \hat\omega r + \delta\Lap r,\qquad \xi\in[0,\ell]^2.
+\partial_\tau r = i - \hat\omega r + \delta\Lap r,\qquad \xi\in[0,\ell]^2,
 \end{equation}
-Five groups remain: $\Rnot=\beta/\gamma$, $\hat\omega=\omega/\gamma$ (infectious period over immunity duration), $\delta=D_s/D_i$, $\ell=L/\ell_D$, and $i_c$, which is already a fraction. Speeds scale with $\sqrt{D_i\gamma}$. The ``$c(i_c)$'' tab plots $c/\sqrt{D_i\gamma}$, which depends on $(\Rnot,s_0,\hat\omega,i_c)$ only.
+groups $\Rnot=\beta/\gamma$, $\hat\omega=\omega/\gamma$, $\delta=D_s/D_i$, $\ell=L/\ell_D$, $i_c$ (already a fraction). Speeds in units of $\sqrt{D_i\gamma}$: $c/\sqrt{D_i\gamma}$ depends on $(\Rnot,s_0,\hat\omega,i_c)$ only (the ``$c(i_c)$'' tab).
 
 \section{Equilibria}
-\textbf{Uniform states} on $s+i+r=1$ (for a mean density $m$ replace 1 by $m$): the \emph{disease-free} state $(1,0,0)$ (with $\omega>0$, $i=0$ forces $r\to0$), and the M3 \emph{endemic} state
-\[
-(s^*,i^*,r^*) = \Bigl(\tfrac1\Rnot,\ \tfrac{\omega(1-1/\Rnot)}{\gamma+\omega},\ \tfrac{\gamma i^*}{\omega}\Bigr),\qquad\text{an equilibrium of \eqref{eq:m6} iff } \Rnot>1 \text{ and } i^*>i_c
-\]
-(if $i^*\le i_c$ the indicator is off there and $i_t=-\gamma i^*\ne0$).
-\textbf{One cell} ($r=1-s-i$, the phase plane of the page). At the disease-free state the indicator vanishes nearby, so $J=\bigl(\begin{smallmatrix}-\omega&-\omega\\0&-\gamma\end{smallmatrix}\bigr)$: a stable node, $\lambda=-\omega,-\gamma$; without the threshold the $i$-eigenvalue is $\beta-\gamma>0$. At the endemic state the M3 Jacobian $\bigl(\begin{smallmatrix}-(\omega+\beta i^*)&-(\gamma+\omega)\\ \beta i^*&0\end{smallmatrix}\bigr)$ has trace $<0$ and determinant $>0$: stable; at the defaults a focus, $\lambda=-0.00488\pm0.02182\,i$\,d$^{-1}$, damped period $287.9$\,d.
-For $i^*>i_c$ the kinetics are therefore \emph{bistable}. Spirals and pulses are not equilibria. A rigidly rotating spiral is a relative equilibrium: stationary in a co-rotating frame, on the plane.
+Uniform, on $s+i+r=1$ (mean density $m$: replace 1 by $m$):
+\begin{align*}
+i=0 &\Rightarrow \omega r=0 \Rightarrow (1,0,0) &&\lab{($f_r=0$; disease-free)}\\
+\ind=1:\quad f_i=0 &\Rightarrow s^*=\tfrac1\Rnot,\qquad f_r=0\Rightarrow r^*=\tfrac{\gamma i^*}{\omega} &&\lab{(endemic, as M3)}\\
+s^*+i^*+r^*=1 &\Rightarrow i^*=\frac{\omega(1-1/\Rnot)}{\gamma+\omega};\qquad \text{exists}\iff \Rnot>1,\ i^*>i_c &&\lab{($i^*\le i_c\Rightarrow\ind=0$, $f_i\ne0$)}
+\end{align*}
+Non-uniform: travelling pulses (§8); rotating spirals = relative equilibria (stationary in a co-rotating frame).
 
 \section{Linearization}
-Let $K=|k|^2$ and $a=\beta i^*=\omega(\beta-\gamma)/(\gamma+\omega)$, so $a>0$ iff $\Rnot>1$; also $\beta s^*=\gamma$. The Fourier symbol at the endemic state is
+\textbf{One cell} ($r=1-s-i$), with $a:=\beta i^*=\omega(\beta-\gamma)/(\gamma+\omega)$ ($a>0\iff\Rnot>1$):
+\begin{center}\small
+\begin{tabular}{@{}lccccl@{}}\toprule
+state & $J$ & $\tr J$ & $\det J$ & $\tr^2-4\det$ & type\\\midrule
+$(1,0)$, $i_c>0$ & $\bigl(\begin{smallmatrix}-\omega&-\omega\\0&-\gamma\end{smallmatrix}\bigr)$ & $-(\gamma+\omega)$ & $\gamma\omega$ & $(\gamma-\omega)^2$ & stable node \lab{($\ind=0$ nearby)}\\
+$(1,0)$, $i_c=0$ & $\bigl(\begin{smallmatrix}-\omega&-\beta-\omega\\0&\beta-\gamma\end{smallmatrix}\bigr)$ & $\beta-\gamma-\omega$ & $-\omega(\beta-\gamma)$ & $>0$ & saddle if $\Rnot>1$\\
+$(s^*,i^*)$ & $\bigl(\begin{smallmatrix}-a-\omega&-\gamma-\omega\\a&0\end{smallmatrix}\bigr)$ & $-(a+\omega)$ & $a(\gamma+\omega)$ & $(a+\omega)^2-4a(\gamma+\omega)$ & stable focus ($<0$) / node ($\ge0$)\\\bottomrule
+\end{tabular}
+\end{center}
+Defaults: $\tr^2-4\det=-1.9\cdot10^{-3}$: focus, $\lambda=-0.00488\pm0.02182\,i$\,d$^{-1}$, period $2\pi/\operatorname{Im}\lambda=287.9$\,d. For $i^*>i_c$: \emph{bistable} kinetics.
+
+\textbf{Fourier modes at the endemic state}, $K=|k|^2$, $\beta s^*=\gamma$:
 \[
 \hat J(k) = J_3(s^*,i^*,r^*) - K\operatorname{diag}(D_s,D_i,D_s)=\begin{pmatrix}-a-D_sK & -\gamma & \omega\\ a & -D_iK & 0\\ 0&\gamma&-\omega-D_sK\end{pmatrix},
 \]
-with $\det(\lambda-\hat J)=\lambda^3+a_1\lambda^2+a_2\lambda+a_3$, $a_1 = a+\omega+(D_i+2D_s)K$,
-\[
-a_2 = a(\gamma+\omega)+(D_i+D_s)(a+\omega)K+D_s(2D_i+D_s)K^2,\qquad
-a_3 = K\bigl[a\omega D_i+a\gamma D_s+D_iD_s(a+\omega)K+D_iD_s^2K^2\bigr].
-\]
+\begin{align*}
+\det(\lambda-\hat J)&=\lambda^3+a_1\lambda^2+a_2\lambda+a_3,\qquad a_1 = a+\omega+(D_i+2D_s)K,\\
+a_2 &= a(\gamma+\omega)+(D_i+D_s)(a+\omega)K+D_s(2D_i+D_s)K^2,\\
+a_3 &= K\bigl[a\omega D_i+a\gamma D_s+D_iD_s(a+\omega)K+D_iD_s^2K^2\bigr].
+\end{align*}
 \begin{prop}
-For $\Rnot>1$ and every $k\ne0$, all three eigenvalues have negative real part, for any $D_s,D_i\ge0$ with $D_i>0$: there is no Turing instability.
+$\Rnot>1$, $D_i>0$, $D_s\ge0$, $k\ne0$ $\Rightarrow$ $\operatorname{Re}\lambda_j(k)<0$, $j=1,2,3$: no Turing instability.
 \end{prop}
-\emph{Proof.} By Routh--Hurwitz it suffices that $a_1,a_3>0$ and $a_1a_2-a_3>0$. Expanded in $(a,\gamma,\omega,D_i,D_s,K)$, the polynomial $a_1a_2-a_3$ has positive coefficients only (21 monomials; \texttt{check\_06}). \qed
-
-At $k=0$, $a_3=0$. The zero mode has left eigenvector $(1,1,1)$ and is the conserved total. The other two roots solve $\lambda^2+(a+\omega)\lambda+a(\gamma+\omega)=0$: the M3 focus. The uniform endemic state is therefore linearly stable. Spirals do not grow out of an instability of it; they are a second attractor (the stability tab plots $\operatorname{Re}\lambda_j(k)/\gamma$). At the disease-free state the symbol is diagonal after the indicator switches off, with eigenvalues $-\gamma-D_iK$, $-\omega-D_sK$ and $-D_sK$.
+\emph{Proof.} Routh--Hurwitz: $a_1,a_3>0$, and $a_1a_2-a_3$ is a polynomial in $(a,\gamma,\omega,D_i,D_s,K)$ with positive coefficients only (21 monomials, \texttt{check\_06}). \qed\\
+$k=0$: $a_3=0$, left eigenvector $(1,1,1)$ \lab{(zero mode = conserved total)}; rest $\lambda^2+(a+\omega)\lambda+a(\gamma+\omega)$ \lab{(the M3 focus)}. $\Rightarrow$ spirals are not born from an instability of $(s^*,i^*,r^*)$: a second attractor (stability tab: $\operatorname{Re}\lambda_j(k)/\gamma$). At $(1,0,0)$ with $i_c>0$: $\lambda\in\{-\gamma-D_iK,\,-\omega-D_sK,\,-D_sK\}$.
 
 \section{Bifurcations}
 \begin{itemize}
-  \item \textbf{Invasion threshold} $\Rnot s_0=1$, as in M5. Without the threshold, fronts move at $\cstar=2\sqrt{D_i(\beta s_0-\gamma)}$.
-  \item \textbf{Loss of the endemic state} at $i^*=i_c$, i.e.\ $\omega(1-1/\Rnot)=i_c(\gamma+\omega)$. The state does not lose stability smoothly: it runs into the discontinuity of $\ind$. Beyond this point the only uniform rest state is disease-free.
-  \item \textbf{Fold of travelling pulses.} Shooting (§8) finds two pulses into fresh medium: the fast one at $c_{i_c}$, which simulations select, and a slow one that is never observed (as for the slow pulse of other excitable media). Slow / fast speeds at the defaults: $0.0431/0.4415$ ($i_c=0.01$), $0.1075/0.3165$ ($0.03$), $0.1776/0.2227$\,km/d ($0.04$). They merge at $i_c\approx0.0405$, $c\approx0.20$\,km/d, a saddle-node of waves; beyond it a seed cannot start a front (propagation failure).
-  \item \textbf{What a spiral turns into} (2-D regime map). CPU runs on the page grid ($256^2$, $L=500$\,km, $\Rnot=2$, $\gamma=0.1$, $D_i=1$, $D_s=0$) from the \emph{spiral} layout, run for $\max(3000,20T_{\rm ref})$ days, classified as \emph{endemic} (uniform, $\bar i=i^*$ to $<1\,\%$, spatial sd $<2\cdot10^{-4}$), \emph{waves} (persistent, sd $>0.015$) or \emph{extinct} ($\max i<i_c$ everywhere: the Proposition of §3 applies). In brackets: the tail ratio $i_{\rm tail}/i_c$ of §8; $i^*/i_c$. Mass drift $\le7.4\cdot10^{-5}$ in every run.
+  \item \textbf{Invasion} at $\Rnot s_0=1$ (M5); for $i_c=0$ fronts move at $\cstar=2\sqrt{D_i(\beta s_0-\gamma)}$.
+  \item \textbf{Loss of the endemic state} at $i^*=i_c\iff\omega(1-1/\Rnot)=i_c(\gamma+\omega)$: the equilibrium runs into the discontinuity of $\ind$ (non-smooth); beyond it only $(1,0,0)$.
+  \item \textbf{Fold of pulses} (shooting, §8). Slow / fast pulse speed in km/d: $0.0431$ / $0.4415$ at $i_c=0.01$; $0.1075$ / $0.3165$ at $0.03$; $0.1776$ / $0.2227$ at $0.04$. They merge at $i_c\approx0.0405$, $c\approx0.20$: saddle-node of waves $\Rightarrow$ propagation failure beyond. Simulations select the fast pulse.
+  \item \textbf{2-D regime map}: $256^2$, $L=500$\,km, $\Rnot=2$, $\gamma=0.1$, $D_i=1$, $D_s=0$, \emph{spiral} layout, $\max(3000,20\Tref)$ days. Classes: \emph{endemic} ($\bar i=i^*$ to $<1\,\%$, sd $<2\cdot10^{-4}$), \emph{waves} (sd $>0.015$), \emph{extinct} ($\max i<i_c$: Proposition of §3). In brackets: tail ratio $i_{\rm tail}/i_c$ (§8); $i^*/i_c$. Mass drift $\le7.4\cdot10^{-5}$.
 \end{itemize}
 \begin{center}\small
 \begin{tabular}{@{}lcccc@{}}\toprule
-$\hat\omega$ ($T_{\rm ref}$; $i^*$) & $i_c=10^{-3}$ & $3\cdot10^{-3}$ & $10^{-2}$ & $3\cdot10^{-2}$\\\midrule
+$\hat\omega$ ($\Tref$; $i^*$) & $i_c=10^{-3}$ & $3\cdot10^{-3}$ & $10^{-2}$ & $3\cdot10^{-2}$\\\midrule
 0.02 (233\,d; 0.0098) & endemic (0.26; 9.8) & \textbf{waves} (0.087; 3.3) & extinct (0.026; 0.98) & extinct (0.009; 0.33)\\
 0.05 (93.2\,d; 0.0238) & endemic (12.0; 23.8) & endemic (3.98; 7.9) & \textbf{waves} (1.20; 2.4) & extinct (0.40; 0.79)\\
 0.1\phantom{0} (46.6\,d; 0.0455) & endemic (42.8; 45.5) & endemic (14.3; 15.2) & endemic (4.28; 4.5) & \textbf{waves} (1.43; 1.5)\\\bottomrule
 \end{tabular}
 \end{center}
-Spirals persist only in a band of thresholds that moves up with $\hat\omega$. Below it the tail re-ignites the medium and the field relaxes to the M3 focus. Above it the waves die out: in all twelve runs extinction occurred exactly when $i^*<i_c$, i.e.\ when no endemic state exists. The tail ratio is right about every run with ratio $\ge4$ (all endemic), but as a one-cell heuristic it is not sharp: at $\hat\omega=0.02$, $i_c=10^{-3}$ it predicts excitability (0.26), yet the field settled at $i^*$. In this map $i^*/i_c$ orders the outcomes better (waves at $1.5$--$3.3$, endemic from $4.5$, extinct below 1); twelve runs cannot pin down the boundaries.
+\begin{itemize}
+  \item Waves only in a band of $i_c$, moving up with $\hat\omega$. Below: the tail re-ignites, $\to$ M3 focus. Above: extinct, in all 12 runs exactly when $i^*<i_c$ (no endemic state).
+  \item Tail ratio: right for every ratio $\ge4$ (endemic); not sharp ($\hat\omega=0.02$, $i_c=10^{-3}$: 0.26, yet endemic). $i^*/i_c$ orders the map: waves $1.5$--$3.3$, endemic $\ge4.5$, extinct $<1$. Twelve runs do not fix the boundaries.
+\end{itemize}
 
 \section{Model-specific results}
-\textbf{The threshold travelling wave.} Put $\xi = x_1-ct$ and $D_s=0$:
+\textbf{Threshold travelling wave} ($\xi=x_1-ct$, $D_s=0$, $(s,i,r)(\pm\infty)=(s_0,0,0)$):
 \[
-s' = \tfrac1c(\beta s i\,\ind-\omega r),\qquad D_i i''+c\,i'+(\beta s\,\ind-\gamma)\,i=0,\qquad r' = \tfrac1c(\omega r-\gamma i),\qquad (s,i,r)(\pm\infty)=(s_0,0,0).
+s'=\tfrac1c(\beta si\,\ind-\omega r),\qquad D_ii''+ci'+(\beta s\,\ind-\gamma)\,i=0,\qquad r'=\tfrac1c(\omega r-\gamma i),
 \]
-\emph{Ahead of the cut-off point} $\xi_c$, where $i<i_c$, the system is linear:
+\begin{align*}
+\xi>\xi_c:\quad& i=i_ce^{-\kappa(\xi-\xi_c)},\quad D_i\kappa^2-c\kappa-\gamma=0 &&\lab{($\ind=0$; one root $\kappa>0$)}\\
+& r=\frac{\gamma\,i}{c\kappa+\omega},\qquad s=s_0+\frac{\omega\,r}{c\kappa} &&\lab{($r\to0$, $s\to s_0$)}\\
+\xi\to-\infty:\quad& i\propto e^{\mu\xi},\quad D_i\mu^2+c\mu-\gamma=0,\ \mu>0 &&\lab{($\ind=0$; one decaying branch)}
+\end{align*}
+$\Rightarrow$ $(s,i,i',r)(\xi_c)$ fixed by $c$; one condition (land on the decaying branch) for one unknown $c$. Backward integration: $c$ too large $\Rightarrow$ $i$ turns up; too small $\Rightarrow$ $i<0$. Fast pulse $c_{i_c}$ = first sign change below $\cstar$ (Algorithm~2). No growth ahead of $\xi_c$ $\Rightarrow$ not pulled: $c_{i_c}<\cstar$ for every $i_c$ computed. Small cut-offs (Brunet--Derrida):
 \[
-i=i_c e^{-\kappa(\xi-\xi_c)},\quad D_i\kappa^2-c\kappa-\gamma=0;\qquad
-r=\frac{\gamma\, i}{c\kappa+\omega};\qquad
-s=s_0+\frac{\omega\, r}{c\kappa}.
+c_{i_c}\approx \cstar-\frac{\pi^2\lambda^{*2}v''(\lambda^*)}{2\ln^2 i_c}=\cstar-\frac{\pi^2 D_i\lambda^*}{\ln^2 i_c},\qquad v(\lambda)=\frac{\beta s_0-\gamma+D_i\lambda^2}{\lambda},\ \lambda^*=\sqrt{\tfrac{\beta s_0-\gamma}{D_i}},
 \]
-The quadratic has one positive root, because the product of its roots is $-\gamma/D_i<0$. The state $(s,i,i',r)$ at $\xi_c$ is therefore fixed by $c$ alone. In contrast to M5, the leading edge decays at $\kappa$, not at a rate set by growth: ahead of the cut-off there is no growth.
-
-\emph{Behind the pulse}, once $i<i_c$ again, $D_i i''+c\,i'-\gamma i=0$ has one decaying and one growing solution as $\xi\to-\infty$. The wave speed is the $c$ for which the backward integral lands on the decaying branch: one condition for one unknown. Numerically, if $c$ is too large, $i$ turns up again; if it is too small, $i$ becomes negative. The fast pulse is the first sign change below $\cstar$, refined by bisection.
-
-Ahead of the cut-off nothing grows, so the front is no longer pulled by a linear leading edge: $c_{i_c}<\cstar$ for every threshold computed (the $c(i_c)$ tab). For small cut-offs the Brunet--Derrida theory gives
-\[
-c_{i_c}\approx \cstar-\frac{\pi^2 D_i\lambda^*}{\ln^2 i_c},\qquad \lambda^*=\sqrt{(\beta s_0-\gamma)/D_i},
-\]
-which is the general $\pi^2\lambda^{*2}v''(\lambda^*)/2\ln^2\varepsilon$ with $v(\lambda)=(\beta s_0-\gamma+D_i\lambda^2)/\lambda$. The relative error is $0.6\,\%$ at $i_c=10^{-8}$; the correction term is only accurate to $O(\ln^{-3}i_c)$. A cut-off of 1\,\% thus slows the front by 30\,\% ($0.4415$ vs.\ $0.6325$\,km/d), while $\imax$ barely changes.
-
-Validation uses 1-D planar runs of the page's stepper (CPU), with $\Delta x=0.15/\lambda^*=0.474$\,km, $\nu=0.2$, and a fit over the second half of the track. The peak is taken at the last tracked sample:
+error $0.6\,\%$ at $i_c=10^{-8}$; correction only $O(\ln^{-3}i_c)$. $i_c=0.01$: $0.4415$ vs.\ $\cstar=0.6325$\,km/d ($-30\,\%$), $\imax$ almost unchanged.
+Validation: 1-D planar runs of the page's stepper (CPU), $\Delta x=0.15/\lambda^*=0.474$\,km, $\nu=0.2$, fit over the second half; peak at the last tracked sample:
 \begin{center}\small
 \begin{tabular}{@{}lcccccc@{}}\toprule
 case & $\cstar$ & BD & $c_{i_c}$ (shooting) & 1-D PDE & error & $\imax$: wave / PDE\\\midrule
@@ -115,28 +128,47 @@ $i_c=3\cdot10^{-2}$ & 0.6325 & 0.3786 & 0.31645 & 0.31332 & $-0.99\,\%$ & 0.1331
 $\beta=0.5$ ($\Rnot=5$), $i_c=10^{-2}$ & 1.2649 & 0.9706 & 1.02652 & 1.02323 & $-0.32\,\%$ & 0.4758 / 0.4761\\\bottomrule
 \end{tabular}
 \end{center}
-The \emph{planar wave} preset ($L=250$\,km, $256^2$, 3.2 cells per $1/\lambda^*$) measures $-1.41\,\%$ on the 2-D grid of the page.
+Page grid (\emph{planar wave} preset, $L=250$\,km, $256^2$, 3.2 cells per $1/\lambda^*$): $-1.41\,\%$.
 
-\textbf{Refractoriness and wave trains.} Behind a front into fresh medium the cell keeps $\sinf$ (M1 final size; waning is negligible during the front, since $\omega\ll\gamma$). Then $r\approx(1-\sinf)e^{-\omega t}$ and $s=1-r$, so the cell can be invaded again only after
-\[
-T_{\rm ref}=\frac1\omega\ln\frac{1-\sinf}{1-1/\Rnot},\qquad
-i_{\rm tail}=\imax\,e^{-I},\quad
-I=\int_0^{T_{\rm ref}}(\gamma-\beta s)\,\dd t=\frac{\gamma(1-\Rnot\sinf)-(\beta-\gamma)\ln\frac{1-\sinf}{1-1/\Rnot}}{\omega}.
-\]
-The tail decays by $e^{-I}$ before $s$ passes $1/\Rnot$. If $i_{\rm tail}$ is well above $i_c$, the cell re-ignites by itself (the page calls a ratio $>2$ \emph{oscillatory}). If it is below, the cell waits for a neighbour: the medium is excitable. At the defaults: $T_{\rm ref}=93.2$\,d, $I=2.55$, $i_{\rm tail}/i_c=1.195$.
+\textbf{Refractoriness, tail, wave trains.} Behind a first front: $s=\sinf$ (M1 final size; $\omega\ll\gamma$), then
+\begin{align*}
+r&\approx(1-\sinf)e^{-\omega t},\ s=1-r &&\lab{($i\approx0$, $s+r\approx1$)}\\
+s(\Tref)=\tfrac1\Rnot\ &\Rightarrow\ \Tref=\frac1\omega\ln\frac{1-\sinf}{1-1/\Rnot} &&\lab{(no wave can pass sooner)}\\
+\ln\frac{i_{\rm tail}}{\imax}=-I,\quad I=\int_0^{\Tref}(\gamma-\beta s)\,\dd t&=\frac{\gamma(1-\Rnot\sinf)-(\beta-\gamma)\ln\frac{1-\sinf}{1-1/\Rnot}}{\omega} &&\lab{($i_t\approx(\beta s-\gamma)i$)}
+\end{align*}
+$i_{\rm tail}/i_c>2$: \emph{oscillatory} (re-ignites alone); else \emph{excitable} (waits for a neighbour). Defaults: $\Tref=93.2$\,d, $I=2.55$, ratio $1.195$.
+Wave trains need $s\ge s_{\min}$ ahead (smallest background carrying a pulse, shooting into frozen $(s_0,0,0)$) $\Rightarrow$ period $\ge T_{\min}=\omega^{-1}\ln\frac{1-\sinf}{1-s_{\min}}$. Defaults: $s_{\min}=0.753$, $T_{\min}=234$\,d; $i_c\to0$: $s_{\min}\to1/\Rnot$, $T_{\min}\to\Tref$. Measured spiral period ($256^2$, $2\cdot10^4$\,d): $456$\,d $>T_{\min}>\Tref$ (core-selected; not resolved by these 1-D bounds).
 
-$T_{\rm ref}$ is only a lower bound for the period of a wave train, because a wave needs more than $s>1/\Rnot$ ahead of it. Shooting into a frozen background $(s_0,0,0)$ with $s_0<1$ gives the smallest $s_{\min}$ that still carries a pulse, and a cell reaches it after $T_{\min}=\omega^{-1}\ln\frac{1-\sinf}{1-s_{\min}}$. At the defaults $s_{\min}=0.753$ and $T_{\min}=234$\,d. As $i_c\to0$, $s_{\min}\to1/\Rnot$ and $T_{\min}\to T_{\rm ref}$. The spiral period measured at the defaults ($256^2$, 20\,000\,d run) is $456$\,d, above both bounds. The rotation period itself is set by the spiral core, which these 1-D arguments do not resolve.
-
-\textbf{The clicked cell.} The probe splits the cell's velocity as $\partial_t(s,i)=f_{\rm M3}(s,i,r)+(D_s\Delta_h s,\,D_i\Delta_h i)$. Ahead of a wave the cell has $i<i_c$, where the kinetic arrow only points down. The red diffusive arrow, $D_i\Delta_h i>0$, carries it across the dashed line $i=i_c$, and from there the kinetic excursion takes over: the large loop of the M3 field. Without diffusion the cell would follow the dashed M3 orbit drawn from its current state. Behind the wave the diffusive part is small, and the cell creeps along $i\approx0$ back toward $s=1$ until the next wave arrives.
+\textbf{The clicked cell}: $\partial_t(s,i)=f_{\rm M3}(s,i,r)+(D_s\Delta_h s,\,D_i\Delta_h i)$. Ahead of a wave $i<i_c$ $\Rightarrow$ $f_i=-\gamma i<0$; ignition by $D_i\Delta_h i>0$ (red arrow) across $i=i_c$; then the M3 excursion (kinetic arrow); behind: $i\approx0$, slow return along $s\uparrow$. Dashed: the M3 orbit from the cell's state (no diffusion).
 
 \section{Numerical scheme used on the website}
-The scheme is that of M5: a cell-centred grid, the five-point Laplacian with zero-flux ghost cells (clamped indices), forward Euler, ping-pong RGBA32F textures in WebGL2, and the identical CPU reference \texttt{RD2.step}.
+M5's scheme: cell-centred grid, $\Delta x=L/n$, 5-point $\Delta_h$ with zero-flux ghost cells, forward Euler; GPU kernel = CPU reference \texttt{RD2.step}.
+\begin{algorithm}[H]\small
+\caption{one step (WebGL2 fragment shader, RGBA32F ping-pong; identical CPU reference)}
+\begin{algorithmic}[1]
+\ForAll{cells $j$ \textbf{in parallel}}
+  \State $\ell_u\gets u_{j\pm e_1}+u_{j\pm e_2}-4u_j$, $u\in\{s,i,r\}$ \Comment{indices clamped: Neumann}
+  \State $f\gets\beta s_ji_j$ \textbf{if} $i_j>\mathrm{fl}_{32}(i_c)$ \textbf{else} $0$ \Comment{same float32 test on CPU and GPU}
+  \State $s'_j\gets s_j+\Delta t(-f+\omega r_j+D_s\ell_s/\Delta x^2)$;\ $i'_j\gets i_j+\Delta t(f-\gamma i_j+D_i\ell_i/\Delta x^2)$;\ $r'_j\gets r_j+\Delta t(\gamma i_j-\omega r_j+D_s\ell_r/\Delta x^2)$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\vspace{-6pt}
+\begin{algorithm}[H]\small
+\caption{threshold wave speed $c_{i_c}$ (shooting)}
+\begin{algorithmic}[1]
+\Function{Shoot}{$c$}: $y\gets(s,i,i',r)(\xi_c)$ from §8; RK4 toward $\xi\to-\infty$, $h=0.02/\lambda^*$, $\ind$ frozen per step
+  \State a step that crosses $i=i_c$ is split at the interpolated crossing \Comment{else only first order}
+  \State \Return $-1$ if $i<0$; $+1$ if $i$ turns up after the peak; $0$ if $i<10^{-9}i_c$
+\EndFunction
+\State $c\gets\cstar(1-k/200)$, $k=1,2,\dots$ until \Call{Shoot}{$c$} $<0$; then 48 bisections \Comment{$c_{i_c}$ to $2\cdot10^{-7}$}
+\end{algorithmic}
+\end{algorithm}
 \begin{itemize}
-  \item \textbf{Time step.} $\Delta t=\min(\nu\Delta x^2/D_{\max},\,0.05/(\beta+\gamma))$. At the defaults the kinetic cap is active: $\Delta x=1.95$\,km, $\Delta t=0.167$\,d, $\nu=0.044\le\frac14$. The default field resolves a front length $1/\lambda^*$ with 1.6 cells, enough for spirals, while speeds are validated on finer grids (§8).
-  \item \textbf{Threshold.} In each cell the infection term is $\beta si$ if $i>i_c$ and $0$ otherwise, compared in float32 on both engines (\texttt{Math.fround} on the CPU), so the GPU and the CPU branch identically. Sub-threshold extinction carries over to the scheme: below $i_c$ the update is $i'=(1-4\nu_i-\gamma\Delta t)\,i+\nu_i\sum_{\rm nb}i_{\rm nb}$ with $\nu_i=D_i\Delta t/\Delta x^2$, whose weights are non-negative when $4\nu_i+\gamma\Delta t\le1$ (0.19 at the defaults). Then $\max i'\le(1-\gamma\Delta t)\max i$.
-  \item \textbf{Mass.} $\sum_{jk}(\Delta_h u)_{jk}=0$, so $\sum(s+i+r)$ is conserved up to float32 round-off: $\le7.4\cdot10^{-5}$ relative over $1.8\cdot10^4$--$2.8\cdot10^4$ steps.
-  \item \textbf{Shooting.} RK4 in $\xi\to-\infty$ with $h=0.02/\lambda^*$. The indicator is frozen within a step, and a step that crosses $i=i_c$ is split at the linearly interpolated crossing. Without that split the speed converges only to first order. The scan goes from $\cstar$ down in steps of $\cstar/200$ to the first ``negative'' outcome, followed by 48 bisections. $c_{i_c}$ is reproduced to $2\cdot10^{-7}$; an independent Python re-implementation in \texttt{check\_06} gives the same value to $10^{-6}$.
-  \item \textbf{Spectrum and probe.} Eigenvalues of $\hat J(k)$: Durand--Kerner on the characteristic cubic. Each frame reads back the $3\times3$ block around the probe asynchronously (state and $\Delta_h$); the probe period is the mean spacing of the last peaks of $i$.
+  \item \textbf{Step size}: $\Delta t=\min(\nu\Delta x^2/D_{\max},\,0.05/(\beta+\gamma))$; stable iff $\nu\le\frac14$ (M5). Defaults: $\Delta x=1.95$\,km, $\Delta t=0.167$\,d (kinetic cap), $\nu=0.044$; 1.6 cells per $1/\lambda^*$ (spirals); speeds validated on finer grids (§8).
+  \item \textbf{Discrete sub-threshold extinction}: $i<i_c$ $\Rightarrow$ $i'=(1-4\nu_i-\gamma\Delta t)\,i+\nu_i\sum_{\rm nb}i_{\rm nb}$, $\nu_i=D_i\Delta t/\Delta x^2$; weights $\ge0$ if $4\nu_i+\gamma\Delta t\le1$ (0.19 at the defaults) $\Rightarrow$ $\max i'\le(1-\gamma\Delta t)\max i$.
+  \item \textbf{Mass}: $\sum_{jk}(\Delta_hu)_{jk}=0$ $\Rightarrow$ $\sum(s+i+r)$ conserved to float32 round-off ($\le7.4\cdot10^{-5}$ over $1.8$--$2.8\cdot10^4$ steps).
+  \item \textbf{Spectrum, probe}: eigenvalues of $\hat J(k)$ by Durand--Kerner on the cubic; per frame an asynchronous readback of the $3\times3$ block at the probe (state, $\Delta_h$); probe period = mean spacing of the last peaks of $i$. Independent Python shooting in \texttt{check\_06}: $c_{i_c}$ to $10^{-6}$.
 \end{itemize}
 
 \section{Website mapping}
@@ -145,16 +177,16 @@ The scheme is that of M5: a cell-centred grid, the five-point Laplacian with zer
 on the page & mathematical object \\ \midrule
 sliders $\beta,\gamma,\omega,D_i,D_s,i_c,L$ / $\Rnot,\hat\omega,\delta,i_c,\ell$; $s_0,i_0$ & coefficients of \eqref{eq:m6} / \eqref{eq:m6nd}; initial data \\
 initial layouts, seed, brush & §2; infect $i\to\max(i,i_0)$ from $s$, immunise $s\to r$, erase; strokes replayed at their step \\
-field (S·I·R, $\log_{10}i$, $s$, $r$) & $(s,i,r)(\cdot,t)$; the $\log_{10} i$ view shows the tails against $i_c$ \\
-phase plane: arrows of the field, nullclines, dashed line & M3 kinetics of one cell with $\ind$, $r=1-s-i$; $i=i_c$; rest states of §5 \\
-phase plane: yellow path, dashed orbit, three arrows & probe cell $(s,i)$ over 1.6 periods; M3 alone from its state; $f_{\rm M3}$, $D\Delta_h$ and their sum (§8) \\
+field (S·I·R, $\log_{10}i$, $s$, $r$) & $(s,i,r)(\cdot,t)$; $\log_{10} i$ shows the tails against $i_c$ \\
+phase plane: particles, nullclines, dashed line, markers & one-cell field $(f_s,f_i)$ with $\ind$, $r=1-s-i$; $i=i_c$; rest states of §5--6 \\
+phase plane: yellow path, dashed orbit, three arrows & probe cell $(s,i)$ over 1.6 periods; M3 orbit from its state; $f_{\rm M3}$, $D\Delta_h$, sum (§8) \\
 phase plane: dots & $2600$ random grid cells $(s,i)$ \\
 time series, scrubber & means $\bar s,\bar i,\bar r$; replay of recorded frames \\
-probe tab & $s,i,r$ of the probe cell; $i_c$, $1/\Rnot$; peaks, period vs.\ $T_{\rm ref}$ \\
-slice tab & row through the probe; threshold wave from shooting, aligned at the tracked front (stripe seed) \\
+probe tab & $s,i,r$ of the probe cell; $i_c$, $1/\Rnot$; peaks, period vs.\ $\Tref$ \\
+slice tab & row through the probe; threshold wave (shooting) aligned at the tracked front (stripe seed) \\
 stability tab & $\operatorname{Re}\lambda_j(k)/\gamma$ of $\hat J(k)$ (§6) \\
-$c(i_c)$ tab & $c_{i_c}$ by shooting, $\cstar$, Brunet--Derrida; this run; 1-D planar runs (button) \\
-derived and theory boxes & $s^*,i^*$, $J$, M3 period, $\cstar$, $c_{i_c}$, $T_{\rm ref}$, $i_{\rm tail}$; measured speed, peak, period, $\bar i$, mass \\
+$c(i_c)$ tab & $c_{i_c}$ (shooting), $\cstar$, Brunet--Derrida; this run; 1-D planar runs (button) \\
+derived, theory boxes & $s^*,i^*$, $J$, M3 period, $\cstar$, $c_{i_c}$, $\Tref$, $i_{\rm tail}$; measured speed, peak, period, $\bar i$, mass \\
 \bottomrule
 \end{tabularx}
 \end{center}
