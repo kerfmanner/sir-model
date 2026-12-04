@@ -188,6 +188,8 @@ table.tv td.e.bad { color: var(--bad); }
 /* ───────────── landing page ───────────── */
 body.landing { overflow-x: hidden; }
 .landing #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; opacity: .22; z-index: 0; pointer-events: none; }
+.landing #bg.field { object-fit: cover; opacity: 0; transition: opacity 1.8s ease; }
+.landing #bg.field.on { opacity: .3; }
 .landing main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 36px 28px 60px; }
 .landing h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: .3px; }
 .landing h1 span { color: var(--muted); font-weight: 400; }

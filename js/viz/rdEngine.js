@@ -117,8 +117,12 @@ function heat(t) {
 }
 export const heatCss = (t) => { const c = heat(t).map((x) => Math.round(x * 255)); return `rgb(${c})`; };
 
-/** Engine factory: WebGL2 when float render targets are available (and not forced off), else the CPU stepper. */
-export function createEngine(host, { forceCpu = false } = {}) {
+/**
+ * Engine factory: WebGL2 when float render targets are available (and not forced off), else the CPU stepper.
+ * gpuOnly: throw instead of falling back (the landing background has its own fallback).
+ */
+export function createEngine(host, { forceCpu = false, gpuOnly = false } = {}) {
+  if (gpuOnly) return new GpuRD(host);
   if (!forceCpu) {
     try { return new GpuRD(host); } catch (e) { console.warn('WebGL2 reaction–diffusion unavailable, using the CPU stepper:', e.message); }
   }

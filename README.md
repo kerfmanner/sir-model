@@ -15,7 +15,7 @@ simulation it predicts, with the relative error.
 | M3 | SIRS | [`models/sirs.html`](models/sirs.html) | [`latex/03-sirs.tex`](latex/03-sirs.tex) | waning immunity, damping of the endemic spiral, ω → 0 limit |
 | M4 | Stochastic SIR | [`models/stochastic-sir.html`](models/stochastic-sir.html) | [`latex/04-stochastic-sir.tex`](latex/04-stochastic-sir.tex) | Gillespie / τ-leap / CLE, extinction probability (1/R₀)^I₀, Kurtz N^{-1/2} scaling |
 | M5 | Spatial SIR (PDE) | [`models/spatial-sir.html`](models/spatial-sir.html) | [`latex/05-spatial-sir.tex`](latex/05-spatial-sir.tex) | reaction–diffusion on the GPU, minimal front speed c* = 2√(D_i(βs₀ − γ)) vs. measured (Bramson correction), final size behind the front, ν ≤ 1/4 |
-| M6 | Spatial SIRS | `models/spatial-sirs.html` | `latex/06-spatial-sirs.tex` | excitable medium, spiral waves |
+| M6 | Spatial SIRS (PDE) | [`models/spatial-sirs.html`](models/spatial-sirs.html) | [`latex/06-spatial-sirs.tex`](latex/06-spatial-sirs.tex) | transmission threshold i_c → excitable medium, persistent spiral waves; M3 phase portrait of a clicked cell with kinetic vs. diffusive velocity; threshold wave speed by shooting vs. measured; no Turing instability (Routh–Hurwitz); regime map |
 | M7 | Lattice model (optional) | `models/lattice.html` | `latex/07-lattice.tex` | probabilistic cellular automaton vs. mean field |
 
 ## Run locally
@@ -53,16 +53,18 @@ deploys it to GitHub Pages. One-time setup: in the repository settings, set
 ## Layout
 
 ```
-index.html                 landing page: model hierarchy + table
+index.html                 landing page: model hierarchy + table; background = live M6 spirals (js/pages/landingBackground.js)
 models/<id>.html           one page per model (thin HTML shell)
 params/<id>.json           single source of truth for parameters (sliders AND LaTeX tables)
 js/core/                   PRNG (xoshiro128**, exact Poisson/binomial), RK4 / Dormand–Prince, roots, 2×2 eigen-analysis, statistics,
-                           rd.js (CPU reaction–diffusion stepper + front tracker: the reference for the GPU kernel)
+                           rd.js (CPU reaction–diffusion stepper + front tracker: the reference for the GPU kernel;
+                           kinetics with ω, μ and the M6 transmission threshold)
 js/models/<id>.js          model: RHS, Jacobian, equilibria, closed forms, KaTeX equations, (non)dimensional maps
 js/viz/                    phase plane + windy particles, plots, eigenvalue plane, bifurcation diagram,
                            rdEngine.js (WebGL2 ping-pong RGBA32F fields, async readbacks; CPU fallback)
 js/ui/                     sliders, equation panel (term ↔ slider linking), layout, URL-hash state
-js/pages/                  page composition (odePage.js is shared by M1–M3; stochastic.js is M4; spatial.js is M5)
+js/pages/                  page composition (odePage.js is shared by M1–M3; stochastic.js is M4; spatial.js is M5;
+                           spirals.js is M6)
 js/workers/                Web Workers (stochastic ensembles run off the main thread, same code as the tests)
 latex/                     preamble.tex, NN-<id>.tex, generated/ (tables), checks/ (SymPy)
 tests/                     node --test suites

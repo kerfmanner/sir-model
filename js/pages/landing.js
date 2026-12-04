@@ -21,11 +21,11 @@ export const MODELS = [
   { n: 7, id: 'lattice', pdf: '07-lattice.pdf', title: 'Lattice model', pos: [3, 3], ready: false, optional: true,
     eq: '\\Pr(S\\to I) = 1-(1-p)^{k}',
     what: 'probabilistic cellular automaton vs. mean-field ODE' },
-  { n: 6, id: 'spatial-sirs', pdf: '06-spatial-sirs.pdf', title: 'Spatial SIRS', pos: [4, 3], ready: false,
-    eq: 's_t = -\\beta s i + \\omega r + D_s\\nabla^2 s',
-    what: 'excitable medium, rotating spiral waves' },
+  { n: 6, id: 'spatial-sirs', pdf: '06-spatial-sirs.pdf', title: 'Spatial SIRS', pos: [4, 3], ready: true,
+    eq: 'i_t = \\beta s i\\,\\mathbf 1_{\\{i>i_c\\}} - \\gamma i + D_i\\nabla^2 i',
+    what: 'threshold i_c makes an excitable medium: spiral waves; M3 phase portrait of a clicked cell' },
 ];
-const EDGES = [[1, 2, '+μ'], [1, 3, '+ω'], [1, 4, 'noise'], [1, 5, '+space'], [5, 6, '+ω'], [4, 7, ''], [5, 7, '']];
+const EDGES = [[1, 2, '+μ'], [1, 3, '+ω'], [1, 4, 'noise'], [1, 5, '+space'], [5, 6, '+ω, threshold'], [4, 7, ''], [5, 7, '']];
 
 function buildHierarchy(host) {
   const grid = el('div.grid');
