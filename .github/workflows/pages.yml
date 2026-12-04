@@ -51,13 +51,10 @@ jobs:
           name: notes
           path: latex/[0-9][0-9]-*.pdf
 
-  deploy:
+  site:
     needs: [test, latex]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
@@ -69,5 +66,21 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+  # A job of its own, so that "re-run failed jobs" deploys the artifact already uploaded. The artifact listing can
+  # lag the upload (actions/deploy-pages#451, "No artifacts named github-pages"), hence one retry after 30 s.
+  deploy:
+    needs: site
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
       - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
