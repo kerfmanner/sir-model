@@ -39,4 +39,7 @@ Automated (`npm test`): conservation drift, first-integral drift, peak/final siz
 endemic equilibria, FD-Jacobian eigenvalues vs closed form, oscillation period, branch exchange at R₀ = 1,
 extinction probability vs (1/R₀)^{I₀}, N^{-1/2} fluctuation slope, front speed vs c\*, spec ↔ equation
 symbol coverage, URL round trip, generated LaTeX up to date.
-Browser (headless Chrome script in `tests/browser/`): no console errors, fps, screenshots.
+Browser (`tests/browser/check.mjs`, puppeteer-core, run by hand, not in CI): `smoke` (every preset × mode × aux
+tab: no console or KaTeX errors, URL hash round trip), `persist` (M6 spirals still moving after 60 s of wall clock,
+page and landing background), `fps` (animation frame rate per page with the WebGL renderer it ran on;
+meaningful only on a hardware GPU, `GPU=1`).

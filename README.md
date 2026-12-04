@@ -34,6 +34,16 @@ npm test                   # numerics vs. closed-form results, spec ↔ equation
 python latex/checks/run_all.py
 ```
 
+Browser checks (headless Chrome, with the site served on port 8000; `GPU=1` uses the hardware GPU through
+ANGLE/Vulkan, `SWIFTSHADER=1` forces software GL on machines without one):
+
+```sh
+npm i --no-save puppeteer-core
+CHROME=/usr/bin/google-chrome node tests/browser/check.mjs smoke       # presets × modes × tabs: errors, URL round trip
+CHROME=/usr/bin/google-chrome node tests/browser/check.mjs persist     # M6 spirals after 60 s (page and landing)
+CHROME=/usr/bin/google-chrome GPU=1 node tests/browser/check.mjs fps   # frames per second, with the WebGL renderer
+```
+
 LaTeX notes (TeX Live with `latexmk`):
 
 ```sh
@@ -67,7 +77,7 @@ js/pages/                  page composition (odePage.js is shared by M1–M3; st
                            spirals.js is M6; lattice.js is M7)
 js/workers/                Web Workers, same code as the tests (stochWorker.js: M4 ensembles; latticeWorker.js: M7 attack-rate scan)
 latex/                     preamble.tex, NN-<id>.tex, generated/ (tables), checks/ (SymPy)
-tests/                     node --test suites
+tests/                     node --test suites; tests/browser/check.mjs (headless Chrome: smoke, persistence, fps)
 scripts/                   gen-latex-params.mjs, check-latex-logs.mjs, build-site.sh
 ```
 
